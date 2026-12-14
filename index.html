@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Race of Arrow</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#121417">
@@ -32,7 +32,8 @@ window.FIREBASE_CONFIG = {
 <style>
 :root{color-scheme:dark;--me:#2a9d55;--meInk:#fff;--meDeep:#0f3b22;--bg:#121417;--panel:#1d2024;--ink:#f3f1ea;--mute:#a9a69c;--yel:#ffd100;--blu:#1f6fd1;--red:#e63946}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+.map,.map *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Russo One",sans-serif;font-weight:400;margin:0;line-height:1.08}
 button{font:700 15px Barlow,sans-serif;border:0;cursor:pointer;border-radius:10px;color:inherit;min-height:44px;padding:0 16px;background:#2a2d33}
@@ -615,7 +616,12 @@ $('zoom').onclick=()=>{if(free){free=false;full=false}else full=!full;cam()};
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
   if(P.size===0){inner.classList.remove('drag');if(!moved&&start)map.classList.toggle('clean');start=null}
   else{const[a]=[...P.values()];start={x:a.x,y:a.y,tx:V.tx,ty:V.ty}}};
- map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+ map.addEventListener('pointerup',up);
+ /* que el pellizco solo mueva el mapa, nunca la página */
+ ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+ map.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ map.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});map.addEventListener('pointercancel',up);
  map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const sc=Math.max(fitSc(),Math.min(1.4,V.sc*(e.deltaY<0?1.12:.89)));V.tx=mx-(mx-V.tx)*sc/V.sc;V.ty=my-(my-V.ty)*sc/V.sc;V.sc=sc;free=true;apply();$('zoom').textContent='Seguir carro'},{passive:false});
 }
 new ResizeObserver(cam).observe(map);
