@@ -255,11 +255,11 @@ body.ingame #vGame{flex:1;min-height:0}
 <section class="view" id="vGame">
   <div class="map" id="map">
     <div class="inner" id="inner">
-      <img src="board.jpg" alt="Circuito Ruta de los Volcanes">
+      <img id="boardImg" src="board.jpg" alt="Circuito Ruta de los Volcanes">
       <svg viewBox="0 0 1152 864" width="1152" height="864" id="ov"></svg>
     </div>
     <div class="mapui">
-      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><button id="homeBtn">Menú</button><button id="zoom">Ver todo</button></span></div>
+      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><button id="homeBtn">Menú</button><button id="zoom">Ver todo</button><button id="toneBtn">Tono</button></span></div>
       <div class="mb"><span class="lap" id="lap"></span><button id="skipBtn" hidden>Saltar turno</button></div>
     </div>
     <div class="hint">Toca el mapa para ver el menú</div>
@@ -923,6 +923,12 @@ setInterval(()=>{if(!G||!$('vGame').classList.contains('on'))return;const s=SEAT
  else if(G.status==='reveal'&&G.active===ME)left=AFK_MS-(Date.now()-Math.max(G.turnAt||Date.now(),G.ctxAt||0));
  const el=$('afkT');if(left==null){el.textContent='';return}el.textContent=`⏱ ${fmtLeft(left)}`;el.classList.toggle('warn',left<20000)},1000);
 
+/* tono del mapa: cada jugador elige el suyo */
+const TONES=[['original','Original','board-original.jpg'],['suave','Suave','board-suave.jpg'],['fuerte','Fuerte','board.jpg']];
+let tone=(()=>{try{return localStorage.getItem('race-tone')||'fuerte'}catch(e){return 'fuerte'}})();
+function applyTone(){const t=TONES.find(x=>x[0]===tone)||TONES[2];$('boardImg').src=t[2];$('toneBtn').textContent='Tono: '+t[1]}
+$('toneBtn').onclick=()=>{const i=TONES.findIndex(x=>x[0]===tone);tone=TONES[(i+1)%3][0];try{localStorage.setItem('race-tone',tone)}catch(_){}applyTone();msg('Mapa en tono '+TONES.find(x=>x[0]===tone)[1]+'. Toca de nuevo para cambiar.')};
+applyTone();
 /* los puntos se calculan del historial: ver stats() */
 $('logout').onclick=async()=>{if(await ask('¿Cerrar sesión en este celular?','Cerrar sesión')){if(AUTH)await AUTH.signOut();location.reload()}};
 }
