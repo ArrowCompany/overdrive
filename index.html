@@ -59,7 +59,7 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 <body>
 <div class="app">
 <div class="flag"></div>
-<div class="top"><h1>THE RACE <span>OF ARROW</span></h1><span style="display:flex;gap:6px;align-items:center"><span id="meChip"></span><button id="musicBtn" class="mbtn"></button></span></div>
+<div class="top"><h1>THE RACE <span>OF ARROW</span></h1><span style="display:flex;gap:6px;align-items:center"><span id="meChip"></span><button id="sfxBtn" class="mbtn"></button><button id="musicBtn" class="mbtn"></button></span></div>
 
 <!-- cargando / sin acceso -->
 <style>
@@ -349,8 +349,29 @@ const Music=(()=>{
  function tick(){while(nextT<ctx.currentTime+.12){play(nextT,step);step++;nextT+=S}}
  function start(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}if(!ctx)init();if(ctx.state==='suspended')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
  function stop(){if(timer){clearInterval(timer);timer=null}if(ctx)ctx.suspend();on=false}
- return{start,stop,get on(){return on}};
+ function ensure(){if(!ctx)init();if(ctx.state==='suspended'&&on)ctx.resume();return ctx&&ctx.state==='running'}
+ let sfxOut=null;function out(){if(!sfxOut){sfxOut=ctx.createGain();sfxOut.gain.value=.8;sfxOut.connect(comp)}return sfxOut}
+ function sfxCtx(){if(!sfxOn)return null;if(!ctx)init();if(ctx.state==='suspended')ctx.resume();return ctx}
+ function blip(fr,to,dur,type,vol,delay){const c=sfxCtx();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out());o.start(t);o.stop(t+dur+.02)}
+ function hiss(dur,fr,vol,type,delay,sweep){const c=sfxCtx();if(!c)return;const t=c.currentTime+(delay||0),s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf;s.loop=true;b.type=type||'bandpass';b.frequency.setValueAtTime(fr,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=type==='bandpass'?6:1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(g).connect(out());s.start(t);s.stop(t+dur+.02)}
+ const sfx={
+  card:()=>{hiss(.06,3500,.35,'highpass');blip(900,600,.05,'triangle',.12)},
+  deal:()=>{for(let i=0;i<3;i++){hiss(.07,3000,.3,'highpass',i*.07)}},
+  flip:()=>{hiss(.09,2500,.4,'bandpass',0,6000);blip(500,1200,.08,'triangle',.12)},
+  gear:()=>{blip(140,70,.12,'square',.25);hiss(.05,1200,.3,'bandpass',.03)},
+  step:(n)=>{const p=90+Math.min(n,20)*9;blip(p,p*1.25,.12,'sawtooth',.11)},
+  boost:()=>{hiss(.6,400,.5,'bandpass',0,4000);blip(120,480,.6,'sawtooth',.12)},
+  slip:()=>{hiss(.45,6000,.35,'highpass',0,1500)},
+  heat:()=>{hiss(.35,7000,.25,'highpass',0,3000);blip(220,110,.2,'square',.08)},
+  spin:()=>{blip(1400,900,.25,'sawtooth',.12);blip(1300,800,.25,'sawtooth',.1,.22);blip(1200,700,.3,'sawtooth',.1,.44);hiss(.9,2500,.4,'bandpass',0,800)},
+  turn:()=>{blip(880,null,.12,'triangle',.25);blip(1320,null,.2,'triangle',.25,.13)},
+  round:()=>{blip(660,null,.08,'triangle',.15)},
+  win:()=>{[523,659,784,1047].forEach((n,i)=>blip(n,null,.25,'square',.15,i*.14));blip(1047,null,.6,'triangle',.2,.56)}
+ };
+ return{start,stop,get on(){return on},sfx};
 })();
+let sfxOn=(()=>{try{return localStorage.getItem('race-sfx')!=='off'}catch(e){return true}})();
+const SFX=new Proxy({},{get:(_,k)=>(...a)=>{try{Music.sfx[k](...a)}catch(e){}}});
 let musicPref=(()=>{try{return localStorage.getItem('race-music')!=='off'}catch(e){return true}})();
 function musicBtn(){const b=$('musicBtn');if(!b)return;b.setAttribute('aria-pressed',Music.on);b.setAttribute('aria-label',Music.on?'Apagar música':'Prender música');
  b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${Music.on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`}
@@ -358,6 +379,10 @@ $('musicBtn').onclick=e=>{e.stopPropagation();if(Music.on){Music.stop();musicPre
 document.addEventListener('pointerdown',()=>{if(musicPref&&!Music.on){try{Music.start()}catch(_){}musicBtn()}},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Music.on)Music.stop()}else if(musicPref){Music.start()}musicBtn()});
 musicBtn();
+function sfxBtn(){const b=$('sfxBtn');b.setAttribute('aria-pressed',sfxOn);b.setAttribute('aria-label',sfxOn?'Apagar efectos':'Prender efectos');
+ b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 15l4-7h6l3 4h4v3h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3z" fill="currentColor"/>${sfxOn?'':'<path d="M3 4l18 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`}
+$('sfxBtn').onclick=e=>{e.stopPropagation();sfxOn=!sfxOn;try{localStorage.setItem('race-sfx',sfxOn?'on':'off')}catch(_){}sfxBtn();if(sfxOn)SFX.card()};
+sfxBtn();
 
 /* ---------- arranque ---------- */
 let AUTH=null,started=false;
@@ -553,11 +578,11 @@ async function syncCars(){
   if(anim[u])continue;
   if(d.p===s.p&&d.l===s.l){placeCar(u);continue}
   const diff=s.p-d.p;
-  if(diff>0&&diff<=30){anim[u]=1;for(let k=0;k<diff;k++){d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u)}
+  if(diff>0&&diff<=30){anim[u]=1;for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u)}
   else{DISP[u]={p:s.p,l:s.l};placeCar(u)}
  }
 }
-async function spinFx(u){const el=carEl(u);if(!el)return;el.classList.add('spin');await sleep(900);el.classList.remove('spin')}
+async function spinFx(u){SFX.spin();const el=carEl(u);if(!el)return;el.classList.add('spin');await sleep(900);el.classList.remove('spin')}
 const map=$('map'),inner=$('inner');let full=false,camU=null;
 function cam(){const W=map.clientWidth,H=map.clientHeight;if(!W)return;
  if(full||!camU||!SEATS[camU]||SEATS[camU].fin){const sc=Math.min(W/1152,H/864);inner.style.transform=`translate(${(W-1152*sc)/2}px,${(H-864*sc)/2}px) scale(${sc})`}
@@ -604,8 +629,19 @@ function renderBanner(){const c=G&&G.ctx;const r=$('reveal');
  const col=colOf(c.uid);r.style.borderLeftColor=col;r.classList.add('on');
  r.innerHTML=`<div class="who">${esc(nameOf(c.uid))}<small>${c.gear}ª · revela</small></div><div class="rc">${c.cards.map(x=>`<span class="mini ${x.t==='S'?'st':x.t==='H'?'ht':''}" style="--cc:${col};--ci:${ink(col)}">${x.v}</span>`).join('<b>+</b>')}${c.extra?`<b>+</b><span class="mini" style="--cc:#fff;--ci:#111">${c.extra}</span>`:''}<span class="tot">= ${c.speed}</span></div>`}
 
+let lastMsg='',lastRevealKey='',lastActive=null,lastRoundSnd=0,wonPlayed='';
+function soundsFromState(){
+ const m=G.msg||'';
+ if(m!==lastMsg){const prev=lastMsg;lastMsg=m;if(prev){
+  if(/impulso/i.test(m))SFX.boost();else if(/rebufo/i.test(m))SFX.slip();else if(/TROMPO/.test(m)){if(!(G.ctx&&G.ctx.uid===ME))SFX.spin()}else if(/paga \d+ de calor/.test(m))SFX.heat();else if(/adrenalina/i.test(m))SFX.boost()}}
+ const rk=G.ctx&&G.ctx.cards?G.ctx.uid+':'+G.round:'';if(rk&&rk!==lastRevealKey){lastRevealKey=rk;SFX.flip()}
+ if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;if(G.active===ME)SFX.turn()}
+ if(G.status==='choose'&&G.round!==lastRoundSnd){lastRoundSnd=G.round;SFX.round()}
+ if(G.status==='done'&&wonPlayed!==G.raceId){wonPlayed=G.raceId;SFX.win()}
+}
 function gameTick(){
  if(!G||!$('vGame').classList.contains('on'))return;
+ soundsFromState();
  const s=seat();
  strip();syncCars();renderBanner();
  const lapN=s?Math.min(G.laps,Math.max(1,Math.floor(s.p/N)+1)):1;
@@ -647,7 +683,7 @@ $('nums').onclick=async e=>{const b=e.target.closest('button');const s=seat();if
  if(d>2){msg(`Desde ${s.gear}ª no puedes saltar 3 marchas.`);return}
  if(d===2&&s.heat<1){msg(`No puedes ir a ${g}ª: no tienes calor en el motor. Solo puedes cambiar a ${s.gear+(g>s.gear?1:-1)}ª.`);return}
  if(d===2&&!(await ask(`Saltar de ${s.gear}ª a ${g}ª cuesta 1 de calor. ¿Confirmar?`,'Sí, pagar 1')))return;
- payCost=d===2?1:0;gear=g;sel=new Set([...sel].slice(0,g));msg(`${g}ª${payCost?' (pagas 1 de calor)':''}: toca ${g} carta${g>1?'s':''}.`);renderBoard();gameTick()};
+ SFX.gear();if(d===2)SFX.heat();payCost=d===2?1:0;gear=g;sel=new Set([...sel].slice(0,g));msg(`${g}ª${payCost?' (pagas 1 de calor)':''}: toca ${g} carta${g>1?'s':''}.`);renderBoard();gameTick()};
 function msg(t){const m=$('msg');m.textContent=t;m.dataset.keep='1';clearTimeout(msg.t);msg.t=setTimeout(()=>delete m.dataset.keep,4000)}
 $('cards').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;const s=seat();if(!s)return;
  if(markMode){const v=PRIV.hand[i];if(markMode==='discard'&&typeof v!=='number'){msg('Solo puedes descartar cartas de velocidad. Estrés y calor se quedan.');return}
@@ -656,12 +692,12 @@ $('cards').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const i=+c
  if(G.status!=='choose'||s.readyRound===G.round)return;
  const v=PRIV.hand[i];const playable=PRIV.hand.filter(x=>x!=='H').length;
  if(v==='H'&&playable>=gear){msg('Las cartas de calor no se juegan (solo si no te alcanzan las demás).');return}
- if(sel.has(i))sel.delete(i);else if(sel.size<gear)sel.add(i);else{msg(`En ${gear}ª bajas ${gear} cartas.`);return}
+ if(sel.has(i))sel.delete(i);else if(sel.size<gear)sel.add(i);else{msg(`En ${gear}ª bajas ${gear} cartas.`);return}SFX.card();
  msg(sel.size===gear?'Listo. Toca Confirmar para bajarlas boca abajo.':`Te faltan ${gear-sel.size}.`);renderBoard();gameTick()};
 async function confirmCards(){const s=seat();if(sel.size!==gear)return;
  const idx=[...sel];PRIV.played=idx.map(i=>PRIV.hand[i]);PRIV.hand=PRIV.hand.filter((_,i)=>!sel.has(i));
  let heat=s.heat;if(payCost){heat--;PRIV.discard.push('H')}
- sel=new Set();const cost=payCost;payCost=0;acts([]);
+ sel=new Set();const cost=payCost;payCost=0;acts([]);SFX.deal();
  await savePriv();
  await W(sref(ME),{gear,heat,readyRound:G.round,st:`${gear}ª`},true);
  msg(cost?'Pagaste 1 de calor. Cartas boca abajo.':'Cartas boca abajo.');
