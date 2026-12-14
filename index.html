@@ -695,7 +695,7 @@ function gameTick(){
  if(!s){ // espectador
   camU=G.active;$('phT').textContent='Estás mirando la carrera';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent=G.msg||'';acts([['home','Menú']]);cam();return}
  if(!PRIV||PRIV.raceId!==G.raceId){ensureDeck().then(()=>gameTick());return}
- if(s.bot&&!s.fin){camU=G.active||ME;$('phT').textContent='El bot está jugando por ti';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent='No jugaste a tiempo 2 veces. Toca el botón para volver a jugar tú.';acts([['back','Volver a jugar yo',true]]);renderBoard();cam();return}
+ if(s.bot&&!s.fin){camU=G.active||ME;$('phT').textContent='El bot está jugando por ti';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent='No jugaste a tiempo (1 minuto) 2 veces. Toca el botón para volver a jugar tú.';acts([['back','Volver a jugar yo',true]]);renderBoard();cam();return}
  if(G.status==='choose'&&s.readyRound!==G.round&&PRIV.played.length&&!running){PRIV.discard.push(...PRIV.played);PRIV.played=[];while(PRIV.hand.length<7){const c=draw1();if(c==null)break;PRIV.hand.push(c)}savePriv()}
  if(G.status==='choose'){
   camU=ME;
@@ -872,7 +872,7 @@ function showPodium(){const r=(G.results||[]);const pd=$('podium');pd.classList.
  $('podHome').onclick=()=>{pd.classList.remove('on');leftGame=true;view('vHome');renderHome()}}
 
 /* ---------- bot por inactividad: 3 minutos sin jugar = juega el bot; 2 veces = modo bot ---------- */
-const AFK_MS=180000;
+const AFK_MS=60000;
 setInterval(()=>{if(G&&(G.status==='choose'||G.status==='reveal')&&SEATS[ME]&&!document.hidden)W(sref(ME),{hb:Date.now()},true)},40000);
 const alive=u=>{const s=SEATS[u];return !!(s&&s.hb&&Date.now()-s.hb<100000)};
 const runnerFor=t=>Object.keys(SEATS).sort((a,b)=>SEATS[a].joined-SEATS[b].joined).find(u=>u!==t&&!SEATS[u].bot&&alive(u));
@@ -921,7 +921,7 @@ function fmtLeft(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return `${Math
 setInterval(()=>{if(!G||!$('vGame').classList.contains('on'))return;const s=SEATS[ME];if(!s||s.bot||s.fin)return;
  let left=null;if(G.status==='choose'&&s.readyRound!==G.round)left=AFK_MS-(Date.now()-(G.phaseAt||Date.now()));
  else if(G.status==='reveal'&&G.active===ME)left=AFK_MS-(Date.now()-Math.max(G.turnAt||Date.now(),G.ctxAt||0));
- const el=$('afkT');if(left==null){el.textContent='';return}el.textContent=`⏱ ${fmtLeft(left)}`;el.classList.toggle('warn',left<60000)},1000);
+ const el=$('afkT');if(left==null){el.textContent='';return}el.textContent=`⏱ ${fmtLeft(left)}`;el.classList.toggle('warn',left<20000)},1000);
 
 /* los puntos se calculan del historial: ver stats() */
 $('logout').onclick=async()=>{if(await ask('¿Cerrar sesión en este celular?','Cerrar sesión')){if(AUTH)await AUTH.signOut();location.reload()}};
