@@ -43,10 +43,10 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 .flag{height:calc(5px + env(safe-area-inset-top));flex:none;background:linear-gradient(90deg,var(--yel) 0 50%,var(--blu) 50% 75%,var(--red) 75%)}
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:linear-gradient(90deg,var(--meDeep),transparent)}
-.top h1{font-size:17px}.top h1 span{color:var(--me)}
+.top h1{font-size:15px;white-space:nowrap}.top h1 span{color:var(--me)}
 .mbtn{min-height:36px;width:40px;padding:0;display:grid;place-items:center;background:#0008;border-radius:20px;color:var(--me)}
 .mbtn[aria-pressed=false]{color:var(--mute)}
-.chip{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow;background:#0008;border-radius:20px;padding:3px 10px 3px 3px}
+.chip{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow;background:#0008;border-radius:20px;padding:3px 10px 3px 3px}
 .dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:12px "Russo One";color:#111;flex:none}
 .view{display:none;flex:1;flex-direction:column}
 .view.on{display:flex}
@@ -145,7 +145,13 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
 <!-- juego -->
 <style>
 #vGame{height:calc(100dvh - 5px - 46px);min-height:620px}
-.map{position:relative;flex:none;height:46%;min-height:280px;overflow:hidden;background:#0b0c0e}
+.map{position:relative;flex:none;height:60%;min-height:300px;overflow:hidden;background:#0b0c0e;touch-action:none;cursor:grab}
+.inner.drag{transition:none}
+.mapui{transition:opacity .2s}
+.map.clean .mapui{opacity:0}
+.map.clean .mapui *{pointer-events:none!important}
+.hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#000b;border-radius:12px;padding:3px 10px;font:700 11px Barlow;color:#ddd;opacity:0;transition:opacity .3s;pointer-events:none}
+.map.clean .hint{opacity:1}
 .inner{position:absolute;left:0;top:0;width:1152px;height:864px;transform-origin:0 0;transition:transform .5s ease}
 .inner img{display:block;width:1152px;height:864px}
 .inner svg{position:absolute;inset:0}
@@ -162,7 +168,8 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
 .pos span{flex:none;display:flex;align-items:center;gap:4px;background:#000c;border-radius:14px;padding:2px 8px 2px 2px;font:700 11px Barlow;white-space:nowrap}
 .pos span.act{outline:2px solid #fff}
 .pos em{font-style:normal;color:var(--mute);font-weight:600}
-.reveal{pointer-events:auto;background:#000d;border-radius:12px;padding:6px 8px;display:none;gap:8px;align-items:center;border-left:5px solid var(--me);margin-bottom:4px}
+.reveal{background:#000a;border-radius:10px;padding:4px 8px;display:none;gap:8px;align-items:center;border-left:5px solid var(--me);flex:none}
+.reveal.on+.phase{display:none}
 .reveal.on{display:flex}
 .reveal .who{font:700 12px Barlow;line-height:1.15;flex:none;width:80px}
 .reveal .who small{display:block;color:var(--mute);font-weight:600}
@@ -248,13 +255,14 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
     <div class="mapui">
       <div class="pos" id="pos"></div>
       <div>
-        <div class="reveal" id="reveal"></div>
         <div class="mb"><span class="lap" id="lap"></span><span style="display:flex;gap:6px"><button id="skipBtn" hidden>Saltar turno</button><button id="homeBtn">Menú</button><button id="zoom">Ver todo</button></span></div>
       </div>
     </div>
+    <div class="hint">Toca el mapa para ver el menú</div>
   </div>
   <div class="dash">
-    <div class="phase"><b id="phT"></b><small id="phS"></small></div>
+    <div class="reveal" id="reveal"></div>
+    <div class="phase" id="phase"><b id="phT"></b><small id="phS"></small></div>
     <div class="seq" id="seq"></div>
     <div class="row">
       <div class="play">
@@ -583,12 +591,33 @@ async function syncCars(){
  }
 }
 async function spinFx(u){SFX.spin();const el=carEl(u);if(!el)return;el.classList.add('spin');await sleep(900);el.classList.remove('spin')}
-const map=$('map'),inner=$('inner');let full=false,camU=null;
+const map=$('map'),inner=$('inner');let full=false,camU=null,free=false,V={tx:0,ty:0,sc:.6};
+function fitSc(){return Math.min(map.clientWidth/1152,map.clientHeight/864)}
+function apply(){const W=map.clientWidth,H=map.clientHeight;const sc=V.sc;
+ const mw=1152*sc,mh=864*sc;
+ V.tx=mw<=W?(W-mw)/2:Math.min(0,Math.max(W-mw,V.tx));V.ty=mh<=H?(H-mh)/2:Math.min(0,Math.max(H-mh,V.ty));
+ inner.style.transform=`translate(${V.tx}px,${V.ty}px) scale(${sc})`}
 function cam(){const W=map.clientWidth,H=map.clientHeight;if(!W)return;
- if(full||!camU||!SEATS[camU]||SEATS[camU].fin){const sc=Math.min(W/1152,H/864);inner.style.transform=`translate(${(W-1152*sc)/2}px,${(H-864*sc)/2}px) scale(${sc})`}
- else{const sc=Math.max(.5,Math.min(.75,W/650));const d=DISP[camU]||SEATS[camU];const[x,y]=pos(d.p,0);let tx=W/2-x*sc,ty=H*.45-y*sc;tx=Math.min(0,Math.max(W-1152*sc,tx));ty=Math.min(30,Math.max(H-864*sc-35,ty));inner.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`}
+ if(free){apply();$('zoom').textContent='Seguir carro';return}
+ if(full||!camU||!SEATS[camU]||SEATS[camU].fin){V.sc=fitSc();apply()}
+ else{V.sc=Math.max(.55,Math.min(.8,W/600));const d=DISP[camU]||SEATS[camU];const[x,y]=pos(d.p,0);V.tx=W/2-x*V.sc;V.ty=H*.5-y*V.sc;apply()}
  $('zoom').textContent=full?'Seguir carro':'Ver todo'}
-$('zoom').onclick=()=>{full=!full;cam()};
+$('zoom').onclick=()=>{if(free){free=false;full=false}else full=!full;cam()};
+/* dedos: arrastrar para mover, pellizcar para acercar, tocar para ocultar el menú */
+{const P=new Map();let moved=false,start=null,pinch=null;
+ map.addEventListener('pointerdown',e=>{if(e.target.closest('button,.pos'))return;map.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(P.size===1)start={x:e.clientX,y:e.clientY,tx:V.tx,ty:V.ty};
+  if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),sc:V.sc,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,tx:V.tx,ty:V.ty}}});
+ map.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=map.getBoundingClientRect();
+  if(P.size>=2&&pinch){const[a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const sc=Math.max(fitSc(),Math.min(1.4,pinch.sc*d/pinch.d));
+   const mx=pinch.mx-r.left,my=pinch.my-r.top;V.tx=mx-(mx-pinch.tx)*sc/pinch.sc;V.ty=my-(my-pinch.ty)*sc/pinch.sc;V.sc=sc;moved=true;free=true;inner.classList.add('drag');apply();return}
+  if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;free=true;inner.classList.add('drag');V.tx=start.tx+dx;V.ty=start.ty+dy;apply();$('zoom').textContent='Seguir carro'}});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
+  if(P.size===0){inner.classList.remove('drag');if(!moved&&start)map.classList.toggle('clean');start=null}
+  else{const[a]=[...P.values()];start={x:a.x,y:a.y,tx:V.tx,ty:V.ty}}};
+ map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+ map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const sc=Math.max(fitSc(),Math.min(1.4,V.sc*(e.deltaY<0?1.12:.89)));V.tx=mx-(mx-V.tx)*sc/V.sc;V.ty=my-(my-V.ty)*sc/V.sc;V.sc=sc;free=true;apply();$('zoom').textContent='Seguir carro'},{passive:false});
+}
 new ResizeObserver(cam).observe(map);
 let leftGame=false;
 $('homeBtn').onclick=()=>{leftGame=true;view('vHome');renderHome()};
@@ -635,7 +664,7 @@ function soundsFromState(){
  if(m!==lastMsg){const prev=lastMsg;lastMsg=m;if(prev){
   if(/impulso/i.test(m))SFX.boost();else if(/rebufo/i.test(m))SFX.slip();else if(/TROMPO/.test(m)){if(!(G.ctx&&G.ctx.uid===ME))SFX.spin()}else if(/paga \d+ de calor/.test(m))SFX.heat();else if(/adrenalina/i.test(m))SFX.boost()}}
  const rk=G.ctx&&G.ctx.cards?G.ctx.uid+':'+G.round:'';if(rk&&rk!==lastRevealKey){lastRevealKey=rk;SFX.flip()}
- if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;if(G.active===ME)SFX.turn()}
+ if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;if(G.active===ME){SFX.turn();free=false;full=false}}
  if(G.status==='choose'&&G.round!==lastRoundSnd){lastRoundSnd=G.round;SFX.round()}
  if(G.status==='done'&&wonPlayed!==G.raceId){wonPlayed=G.raceId;SFX.win()}
 }
