@@ -145,8 +145,9 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
 
 <!-- juego -->
 <style>
-#vGame{height:calc(100dvh - 5px - 46px);min-height:620px}
-.map{position:relative;flex:none;height:60%;min-height:300px;overflow:hidden;background:#0b0c0e;touch-action:none;cursor:grab}
+body.ingame .app{height:100dvh;overflow:hidden}
+body.ingame #vGame{flex:1;min-height:0}
+.map{position:relative;flex:none;height:50%;min-height:240px;overflow:hidden;background:#0b0c0e;touch-action:none;cursor:grab}
 .inner.drag{transition:none}
 .mapui{transition:opacity .2s}
 .map.clean .mapui{opacity:0}
@@ -182,7 +183,7 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
 .mb{display:flex;justify-content:space-between;gap:6px;align-items:flex-end}
 .mb button{pointer-events:auto;background:#000c;min-height:34px;padding:0 10px;font-size:12px}
 .lap{background:#000c;border-radius:10px;padding:3px 9px;font:700 12px Barlow}
-.dash{flex:1;display:flex;flex-direction:column;gap:5px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% 120%,var(--meDeep) 0,#141615 65%);border-top:3px solid var(--me);position:relative;overflow:hidden}
+.dash{flex:1;display:flex;flex-direction:column;gap:5px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% 120%,var(--meDeep) 0,#141615 65%);border-top:3px solid var(--me);position:relative;overflow-y:auto;min-height:0}
 .phase{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .phase b{color:var(--me);font-size:14px}
 .phase small{color:var(--mute);font-size:12px;text-align:end}
@@ -315,7 +316,7 @@ function theme(c){if(!COLORS[c])return;const r=document.documentElement.style;r.
 let db=null,ME=null;
 let PL={},G=null,SEATS={},PRIV=null,HIST=[];
 let unsubSeats=null,seatsFor=null;
-const view=v=>{document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v))};
+const view=v=>{document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));document.body.classList.toggle('ingame',v==='vGame')};
 const me=()=>PL[ME];
 const seat=()=>SEATS[ME];
 const nameOf=u=>(PL[u]&&PL[u].name)||'Piloto';
