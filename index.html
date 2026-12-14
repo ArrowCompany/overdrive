@@ -347,7 +347,7 @@ const Music=(()=>{
   if(i===0&&bar%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f(root+12),t);o.frequency.exponentialRampToValueAtTime(f(root+36),t+S*16);env(g,t,S*8,.03,S*8);o.connect(g).connect(master);o.start(t);o.stop(t+S*16)} // barrido de motor
  }
  function tick(){while(nextT<ctx.currentTime+.12){play(nextT,step);step++;nextT+=S}}
- function start(){if(!ctx)init();if(ctx.state==='suspended')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
+ function start(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}if(!ctx)init();if(ctx.state==='suspended')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
  function stop(){if(timer){clearInterval(timer);timer=null}if(ctx)ctx.suspend();on=false}
  return{start,stop,get on(){return on}};
 })();
