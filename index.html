@@ -592,7 +592,7 @@ async function syncCars(){
   if(anim[u])continue;
   if(d.p===s.p&&d.l===s.l){placeCar(u);continue}
   const diff=s.p-d.p;
-  if(diff>0&&diff<=30){anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
+  if(diff>0&&diff<=30){if(G&&G.status==='reveal'&&!full){camU=u;free=false}anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
   else{DISP[u]={p:s.p,l:s.l};placeCar(u)}
  }
 }
@@ -677,7 +677,7 @@ function soundsFromState(){
  if(m!==lastMsg){const prev=lastMsg;lastMsg=m;if(prev){
   if(/impulso/i.test(m))SFX.boost();else if(/rebufo/i.test(m))SFX.slip();else if(/TROMPO/.test(m)){if(!(G.ctx&&G.ctx.uid===ME))SFX.spin()}else if(/paga \d+ de calor/.test(m))SFX.heat();else if(/adrenalina/i.test(m))SFX.boost()}}
  const rk=G.ctx&&G.ctx.cards?G.ctx.uid+':'+G.round:'';if(rk&&rk!==lastRevealKey){lastRevealKey=rk;SFX.flip()}
- if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;if(G.active===ME){SFX.turn();free=false;full=false}}
+ if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;free=false;full=false;camU=G.active;cam();if(G.active===ME)SFX.turn()}
  if(G.status==='choose'&&G.round!==lastRoundSnd){lastRoundSnd=G.round;SFX.round()}
  if(G.status==='done'&&wonPlayed!==G.raceId){wonPlayed=G.raceId;SFX.win()}
 }
