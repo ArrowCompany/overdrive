@@ -473,7 +473,7 @@ function renderHome(){
   <div class="seats">${Array.from({length:G.want},(_,k)=>{const u=seated[k];return u?`<div class="seat"><span class="dot" style="background:${colOf(u)};color:${ink(colOf(u))}">${k+1}</span><b>${esc(nameOf(u))}${u===ME?' (tú)':''}</b><span class="note">listo</span></div>`:`<div class="seat empty"><span class="dot" style="background:#333;color:#999">${k+1}</span><b>Esperando piloto…</b></div>`}).join('')}</div>
   ${inside?'':seated.length<G.want?'<button class="go" id="joinBtn" style="width:100%">Entrar a la sala</button>':'<p class="note">La sala está llena.</p>'}
   ${inside&&!isHost?'<p class="note">Esperando que el anfitrión empiece la carrera.</p><button id="leaveBtn" style="width:100%">Salir de la sala</button>':''}
-  ${isHost?`<button class="go" id="startBtn" style="width:100%;margin-top:8px" ${seated.length===G.want?'':'disabled'}>Empezar carrera (${seated.length}/${G.want})</button><button id="cancelBtn" style="width:100%;margin-top:8px">Cancelar sala</button>`:''}
+  ${isHost?`${seated.length<G.want&&seated.length>=2?`<p class="note" style="margin:8px 0 0">Faltan ${G.want-seated.length}. Si no van a venir, puedes empezar con los ${seated.length} que están.</p>`:''}<button class="go" id="startBtn" style="width:100%;margin-top:8px" ${seated.length>=2?'':'disabled'}>${seated.length>=2&&seated.length<G.want?`Empezar con ${seated.length} pilotos`:`Empezar carrera (${seated.length}/${G.want})`}</button><button id="cancelBtn" style="width:100%;margin-top:8px">Cancelar sala</button>`:''}
   </div>`;
   $('joinBtn')&&($('joinBtn').onclick=joinRoom);$('leaveBtn')&&($('leaveBtn').onclick=()=>sref(ME).delete());
   $('startBtn')&&($('startBtn').onclick=startRace);$('cancelBtn')&&($('cancelBtn').onclick=()=>W(gref(),{status:'cancelled'},true));return}
@@ -511,8 +511,10 @@ async function joinRoom(rid){
 }
 async function startRace(){
  const us=Object.keys(SEATS).sort((a,b)=>SEATS[a].joined-SEATS[b].joined);
+ if(us.length<2)return;
+ if(us.length<G.want&&!(await ask(`Solo están ${us.length} de ${G.want}. ¿Empezar la carrera con ${us.length} pilotos?`,'Sí, empezar')))return;
  for(const [k,u] of us.entries())await W(sref(u),{p:-1-Math.floor(k/2),l:k%2},true);
- await W(gref(),{status:'choose',round:1,order:us,active:null,ctx:null,msg:'¡Arrancan! Elijan marcha y cartas.',endRound:null},true);
+ await W(gref(),{status:'choose',want:us.length,round:1,order:us,active:null,ctx:null,msg:'¡Arrancan! Elijan marcha y cartas.',endRound:null},true);
 }
 
 /* ---------- mazo privado ---------- */
