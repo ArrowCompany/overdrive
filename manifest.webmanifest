@@ -1,6 +1,6 @@
 {
-  "name": "The Race of Arrow",
-  "short_name": "The Race",
+  "name": "Arrow Race",
+  "short_name": "Arrow Race",
   "description": "Carreras de Fórmula 1 por turnos con cartas para jugar con amigos.",
   "start_url": "./",
   "scope": "./",

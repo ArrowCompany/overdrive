@@ -1,4 +1,4 @@
-# The Race of Arrow — cómo publicarlo
+# Arrow Race — cómo publicarlo
 
 ## 1. Crear el proyecto en Firebase (gratis)
 1. Entra a https://console.firebase.google.com y toca **Agregar proyecto**. Nombre: `the-race-of-arrow`. Puedes desactivar Google Analytics.
