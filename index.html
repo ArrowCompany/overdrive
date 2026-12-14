@@ -592,7 +592,7 @@ async function syncCars(){
   if(anim[u])continue;
   if(d.p===s.p&&d.l===s.l){placeCar(u);continue}
   const diff=s.p-d.p;
-  if(diff>0&&diff<=30){anim[u]=1;for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u)}
+  if(diff>0&&diff<=30){anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
   else{DISP[u]={p:s.p,l:s.l};placeCar(u)}
  }
 }
