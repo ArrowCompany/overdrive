@@ -166,8 +166,11 @@ body.ingame #vGame{flex:1;min-height:0}
 .spin .body{animation:spin .9s ease-in-out}
 @keyframes spin{from{transform:scale(1.35) rotate(0)}to{transform:scale(1.35) rotate(720deg)}}
 .mapui{position:absolute;inset:6px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.pos{display:flex;gap:4px;overflow-x:auto;pointer-events:auto;scrollbar-width:none}
-.pos span{flex:none;display:flex;align-items:center;gap:4px;background:#000c;border-radius:14px;padding:2px 8px 2px 2px;font:700 11px Barlow;white-space:nowrap}
+.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.pos{display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:auto}
+.mbtns{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mbtns button{pointer-events:auto;background:#000c;min-height:34px;padding:0 12px;font-size:12px}
+.pos span{flex:none;display:flex;align-items:center;gap:5px;background:#000c;border-radius:14px;padding:2px 9px 2px 2px;font:700 12px Barlow;white-space:nowrap}
 .pos span.act{outline:2px solid #fff}
 .pos em{font-style:normal;color:var(--mute);font-weight:600}
 .reveal{background:#000a;border-radius:10px;padding:4px 8px;display:none;gap:8px;align-items:center;border-left:5px solid var(--me);flex:none}
@@ -255,10 +258,8 @@ body.ingame #vGame{flex:1;min-height:0}
       <svg viewBox="0 0 1152 864" width="1152" height="864" id="ov"></svg>
     </div>
     <div class="mapui">
-      <div class="pos" id="pos"></div>
-      <div>
-        <div class="mb"><span class="lap" id="lap"></span><span style="display:flex;gap:6px"><button id="skipBtn" hidden>Saltar turno</button><button id="homeBtn">Menú</button><button id="zoom">Ver todo</button></span></div>
-      </div>
+      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><button id="homeBtn">Menú</button><button id="zoom">Ver todo</button></span></div>
+      <div class="mb"><span class="lap" id="lap"></span><button id="skipBtn" hidden>Saltar turno</button></div>
     </div>
     <div class="hint">Toca el mapa para ver el menú</div>
   </div>
