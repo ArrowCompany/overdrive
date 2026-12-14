@@ -805,14 +805,14 @@ async function runTurn(){
  }
  // 4 rebufo
  if(CTX.step===4){setStep(4);$('phS').textContent='Rebufo';const p=seat().p;
-  if(occAt(p,ME).length||occAt(p+1,ME).length){$('msg').textContent='Tienes un carro al lado o justo delante: ¿tomas rebufo? +2 casillas (no cuenta para la curva).';acts([['no','No'],['yes','Tomar rebufo',true]]);
-   if(await wait()==='yes'){await setCtx({},`${nameOf(ME)} toma rebufo: +2.`);await moveTo(p+2)}acts([])}
+  if(occAt(p,ME).length||occAt(p+1,ME).length){$('msg').textContent='Tienes un carro al lado o justo delante: ¿tomas rebufo? +2 casillas. Si el rebufo te pasa una curva, no pagas ni haces trompo.';acts([['no','No'],['yes','Tomar rebufo',true]]);
+   if(await wait()==='yes'){CTX.slipFrom=p;await setCtx({},`${nameOf(ME)} toma rebufo: +2.`);await moveTo(p+2)}acts([])}
   else{$('msg').textContent='Rebufo: no hay carro pegado. No aplica.';await sleep(700)}
   CTX.step=5;await setCtx({});
  }
  // 5 curvas
  if(CTX.step===5){setStep(5);$('phS').textContent='Curva';
-  const end=seat().p;const crossed=[];
+  const end=CTX.slipFrom!=null?CTX.slipFrom:seat().p;const crossed=[];
   for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>CTX.start&&abs<=end)crossed.push([abs,lim,nm])}
   crossed.sort((a,b)=>a[0]-b[0]);
   if(!crossed.length){$('msg').textContent='No pasaste ninguna curva este turno.';await sleep(700)}
@@ -904,9 +904,10 @@ async function botTurn(u,count){
  const land=p=>{while(occAt(p,u).length>=2)p--;return[p,occAt(p,u).some(x=>SEATS[x].l===0)?1:0]};
  if(n>=2&&rank>=n-(n>=5?2:1))speed++;
  let[np,l]=land(start+speed);
+ const preSlip=np;
  if(occAt(np,u).length||occAt(np+1,u).length)[np,l]=land(np+2);
  let heat=s.heat,gear=s.gear,spun=false,note='';const cr=[];
- for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>start&&abs<=np)cr.push([abs,lim,nm])}
+ for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>start&&abs<=preSlip)cr.push([abs,lim,nm])}
  cr.sort((a,b)=>a[0]-b[0]);
  for(const[abs,lim,nm]of cr){const over=speed-lim;if(over<=0)continue;if(heat>=over){heat-=over;note=` Paga ${over} de calor en ${nm}.`;continue}
   heat=0;gear=1;spun=true;note=` ¡TROMPO en ${nm}!`;[np,l]=land(abs-1);break}
