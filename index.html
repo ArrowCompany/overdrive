@@ -158,8 +158,8 @@ body.ingame #vGame{flex:1;min-height:0}
 .inner img{display:block;width:1152px;height:864px}
 .inner svg{position:absolute;inset:0}
 .cline{stroke:var(--red);stroke-width:5;stroke-dasharray:6 4}
-.lim rect{fill:#111;stroke:var(--yel);stroke-width:2}
-.lim text{font:16px "Russo One";fill:#fff;text-anchor:middle;dominant-baseline:central}
+.lim circle{fill:#111;stroke:var(--yel);stroke-width:3}
+.lim text{font:20px "Russo One";fill:#fff;text-anchor:middle;dominant-baseline:central}
 .car{transition:transform .16s linear}
 .ring{animation:pulse 1.1s infinite}
 @keyframes pulse{50%{opacity:.2}}
@@ -295,7 +295,7 @@ body.ingame #vGame{flex:1;min-height:0}
 {
 /* ---------- constantes ---------- */
 const SP=[[660.6, 768.2, 0.02], [714.4, 772.3, 0.011], [764.3, 774.9, 0.076], [815.1, 780.9, 0.035], [868.8, 787.8, -0.109], [919.5, 793.3, -0.07], [970.9, 796.0, -0.109], [1027.2, 782.8, -0.429], [1071.1, 730.2, -1.196], [1083.5, 665.1, -1.574], [1068.5, 602.7, -2.024], [1031.6, 546.1, -2.181], [1004.0, 484.2, -1.711], [1007.2, 408.6, -1.304], [1018.2, 352.3, -1.618], [1007.7, 282.8, -1.935], [987.7, 224.3, -2.427], [932.6, 220.3, 2.743], [879.3, 248.8, 2.462], [847.9, 300.9, 2.048], [829.3, 363.0, 2.046], [808.1, 424.3, 1.75], [803.0, 488.5, 1.62], [797.3, 550.8, 1.733], [778.7, 615.2, 2.013], [728.0, 663.0, 2.865], [660.1, 657.6, -2.67], [617.0, 593.9, -1.856], [609.5, 532.2, -1.587], [615.6, 470.0, -1.503], [625.2, 413.6, -1.408], [640.6, 352.0, -1.296], [651.6, 287.1, -1.474], [641.6, 222.8, -1.711], [617.1, 166.5, -1.82], [572.6, 119.9, -2.534], [519.8, 89.9, -2.638], [459.9, 81.2, 3.053], [397.5, 90.1, 2.738], [349.3, 112.6, 2.476], [314.8, 152.3, 2.071], [303.2, 204.0, 1.317], [306.5, 260.0, 1.443], [318.4, 317.6, 1.171], [347.6, 372.2, 0.992], [384.2, 421.8, 0.844], [427.8, 464.9, 0.704], [474.4, 506.1, 0.918], [506.2, 565.7, 1.634], [466.9, 640.9, 2.691], [395.2, 618.2, -2.168], [354.2, 561.8, -2.049], [320.7, 507.9, -2.079], [290.5, 460.2, -2.157], [239.8, 422.5, -2.596], [195.0, 393.1, -2.833], [131.6, 407.9, 2.671], [92.3, 459.6, 2.098], [70.9, 517.5, 1.737], [66.8, 574.7, 1.567], [65.2, 631.6, 1.439], [71.0, 695.6, 1.268], [90.6, 755.4, 1.232], [143.6, 800.7, 0.445], [195.0, 806.6, 0.015], [249.0, 801.9, 0.08], [299.1, 794.7, -0.129], [352.3, 787.7, -0.055], [400.7, 782.8, -0.174], [450.1, 777.2, -0.134], [505.7, 774.3, 0.003], [555.9, 769.5, -0.043], [608.2, 767.3, 0.014]],N=SP.length;
-const CORN=[[7, 4, 'La Hacienda'], [17, 2, 'El Infiernillo'], [25, 5, 'Curva del Río'], [37, 6, 'Mirador'], [49, 2, 'Paso del Cóndor'], [55, 3, 'Chimborazo'], [61, 4, 'El Pueblo']];
+const CORN=[[9, 4, 'La Hacienda', 1028, 690], [16, 2, 'El Infiernillo', 1029, 198], [27, 5, 'Curva del Río', 698, 592], [38, 6, 'Mirador', 440, 145], [49, 2, 'Paso del Cóndor', 531, 638], [55, 3, 'Chimborazo', 250, 338], [62, 4, 'El Pueblo', 124, 711]];
 const COLORS={'#2a9d55':['Verde','#fff','#0f3b22'],'#e63946':['Rojo','#fff','#4a0f14'],'#1f6fd1':['Azul','#fff','#0c2a55'],'#ffd100':['Amarillo','#111','#4a3d00'],'#f2a33a':['Naranja','#111','#4a2c05'],'#f4f4f4':['Blanco','#111','#3a3a3a']};
 const PTS=[10,7,5,3,2,1];
 const PODIUM=[[90,70],[36,104],[143,104],[90,162],[90,204],[90,243]];
@@ -572,7 +572,7 @@ function flipUntilSpeed(){const out=[];for(let t=0;t<40;t++){const c=draw1();if(
 
 /* ---------- mapa ---------- */
 const pos=(p,l)=>{const[x,y,a]=SP[((Math.floor(p)%N)+N)%N];const o=l?11:-11;return[x-Math.sin(a)*o,y+Math.cos(a)*o,a]};
-const BASE=CORN.map(([i,l])=>{const A=SP[i],B=SP[(i-1+N)%N];const x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,a=A[2];const nx=-Math.sin(a),ny=Math.cos(a);return `<line class="cline" x1="${x+nx*26}" y1="${y+ny*26}" x2="${x-nx*26}" y2="${y-ny*26}"/><g class="lim"><rect x="${x+nx*50-16}" y="${y+ny*50-16}" width="32" height="32" rx="7"/><text x="${x+nx*50}" y="${y+ny*50}">${l}</text></g>`}).join('');
+const BASE=CORN.map(([i,l,nm,cx,cy])=>{const A=SP[i],B=SP[(i-1+N)%N];const x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,a=A[2];const nx=-Math.sin(a),ny=Math.cos(a);return `<line class="cline" x1="${x+nx*26}" y1="${y+ny*26}" x2="${x-nx*26}" y2="${y-ny*26}"/><g class="lim"><circle cx="${cx}" cy="${cy}" r="21"/><text x="${cx}" y="${cy+1}">${l}</text></g>`}).join('');
 let carsKey='',DISP={},anim={};
 function drawCars(){
  const us=Object.keys(SEATS).sort();const key=us.map(u=>u+colOf(u)).join();
