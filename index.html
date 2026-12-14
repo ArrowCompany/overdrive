@@ -44,6 +44,8 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .flag{height:calc(5px + env(safe-area-inset-top));flex:none;background:linear-gradient(90deg,var(--yel) 0 50%,var(--blu) 50% 75%,var(--red) 75%)}
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:linear-gradient(90deg,var(--meDeep),transparent)}
 .top h1{font-size:17px}.top h1 span{color:var(--me)}
+.mbtn{min-height:36px;width:40px;padding:0;display:grid;place-items:center;background:#0008;border-radius:20px;color:var(--me)}
+.mbtn[aria-pressed=false]{color:var(--mute)}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow;background:#0008;border-radius:20px;padding:3px 10px 3px 3px}
 .dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:12px "Russo One";color:#111;flex:none}
 .view{display:none;flex:1;flex-direction:column}
@@ -57,7 +59,7 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 <body>
 <div class="app">
 <div class="flag"></div>
-<div class="top"><h1>THE RACE <span>OF ARROW</span></h1><span id="meChip"></span></div>
+<div class="top"><h1>THE RACE <span>OF ARROW</span></h1><span style="display:flex;gap:6px;align-items:center"><span id="meChip"></span><button id="musicBtn" class="mbtn"></button></span></div>
 
 <!-- cargando / sin acceso -->
 <style>
@@ -316,6 +318,47 @@ async function W(ref,data,upd){try{upd?await ref.update(data):await ref.set(data
 function toast(t){const m=$('msg');if(m)m.textContent=t;const lp=$('loadP');if($('vLoad').classList.contains('on'))lp.textContent=t}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- música de carreras (generada en vivo, original) ---------- */
+const Music=(()=>{
+ let ctx=null,master=null,comp=null,noiseBuf=null,timer=null,step=0,nextT=0,on=false;
+ const BPM=140,S=60/BPM/4; // semicorchea
+ const PROG=[45,41,48,43]; // La m – Fa – Do – Sol (raíz MIDI)
+ const CH={45:[57,60,64,69],41:[53,57,60,65],48:[55,60,64,67],43:[55,59,62,67]};
+ const LEAD=[0,1,2,3,2,1,0,1,2,3,2,3,1,2,3,3];
+ const f=m=>440*Math.pow(2,(m-69)/12);
+ function init(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=.55;master.connect(comp);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
+ function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);env(g,t,.003,.9,.24);o.connect(g).connect(master);o.start(t);o.stop(t+.3)}
+ function noise(t,type,fr,peak,dec){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;b.type=type;b.frequency.value=fr;env(g,t,.002,peak,dec);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+dec+.05)}
+ function tone(t,m,type,cut,peak,dec){const o=ctx.createOscillator(),b=ctx.createBiquadFilter(),g=ctx.createGain();o.type=type;o.frequency.value=f(m);b.type='lowpass';b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(Math.max(200,cut/4),t+dec);env(g,t,.004,peak,dec);o.connect(b).connect(g).connect(master);o.start(t);o.stop(t+dec+.05)}
+ function play(t,s){
+  const bar=Math.floor(s/16)%8,i=s%16,root=PROG[bar%4],ch=CH[root];
+  if(i%4===0)kick(t);
+  if(i===4||i===12)noise(t,'bandpass',1900,.35,.13);
+  noise(t,'highpass',8500,i%2?.12:.05,i%4===2?.09:.035);
+  tone(t,root-12+(i%2?12:0),'sawtooth',900,.22,S*.9);          // bajo galopante
+  if(bar>=2)tone(t,ch[LEAD[i]]+12,'square',3200,.07,S*1.6);      // arpegio rápido
+  if(bar>=4&&i%8===0)tone(t,ch[0]+24,'sawtooth',5000,.05,S*7);   // nota larga de tensión
+  if(i===0&&bar%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f(root+12),t);o.frequency.exponentialRampToValueAtTime(f(root+36),t+S*16);env(g,t,S*8,.03,S*8);o.connect(g).connect(master);o.start(t);o.stop(t+S*16)} // barrido de motor
+ }
+ function tick(){while(nextT<ctx.currentTime+.12){play(nextT,step);step++;nextT+=S}}
+ function start(){if(!ctx)init();if(ctx.state==='suspended')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
+ function stop(){if(timer){clearInterval(timer);timer=null}if(ctx)ctx.suspend();on=false}
+ return{start,stop,get on(){return on}};
+})();
+let musicPref=(()=>{try{return localStorage.getItem('race-music')!=='off'}catch(e){return true}})();
+function musicBtn(){const b=$('musicBtn');if(!b)return;b.setAttribute('aria-pressed',Music.on);b.setAttribute('aria-label',Music.on?'Apagar música':'Prender música');
+ b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${Music.on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`}
+$('musicBtn').onclick=e=>{e.stopPropagation();if(Music.on){Music.stop();musicPref=false}else{Music.start();musicPref=true}try{localStorage.setItem('race-music',musicPref?'on':'off')}catch(_){}musicBtn()};
+document.addEventListener('pointerdown',()=>{if(musicPref&&!Music.on){try{Music.start()}catch(_){}musicBtn()}},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Music.on)Music.stop()}else if(musicPref){Music.start()}musicBtn()});
+musicBtn();
+
 /* ---------- arranque ---------- */
 let AUTH=null,started=false;
 (async()=>{
