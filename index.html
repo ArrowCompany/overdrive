@@ -47,6 +47,8 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .top h1{font-size:15px;white-space:nowrap}.top h1 span{color:var(--me)}
 .mbtn{min-height:36px;width:40px;padding:0;display:grid;place-items:center;background:#0008;border-radius:20px;color:var(--me)}
 .mbtn[aria-pressed=false]{color:var(--mute)}
+#burger.incall{box-shadow:0 0 0 3px var(--me)}
+#burger.inmute{box-shadow:0 0 0 3px #e63946}
 .chip{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow;background:#0008;border-radius:20px;padding:3px 10px 3px 3px}
 .dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:12px "Russo One";color:#111;flex:none;box-shadow:0 0 0 1.5px #ffffff40}
 .view{display:none;flex:1;flex-direction:column}
@@ -280,6 +282,11 @@ body.ingame #vGame{flex:1;min-height:0}
             <button id="zoom">Ver todo</button>
             <small>Tono del mapa</small>
             <span class="tones" id="tones"><button data-tone="original">Original</button><button data-tone="suave">Suave</button><button data-tone="fuerte">Fuerte</button></span>
+            <small>Chat de voz (llamada en vivo)</small>
+            <small id="voiceInfo" style="font-weight:600;color:#ddd;margin-top:0"></small>
+            <button id="voiceJoin">Activar chat de voz</button>
+            <button id="voiceMute" hidden>Silenciar mi micrófono</button>
+            <button id="voiceLeave" hidden>Desactivar chat de voz</button>
           </span></span></div>
       <div class="mb"><span class="lap" id="lap"></span><button id="skipBtn" hidden>Saltar turno</button></div>
     </div>
@@ -418,7 +425,8 @@ const Music=(()=>{
   round:()=>{blip(660,null,.08,'triangle',.15)},
   win:()=>{[523,659,784,1047].forEach((n,i)=>blip(n,null,.25,'square',.15,i*.14));blip(1047,null,.6,'triangle',.2,.56)}
  };
- return{start,stop,unlock,get on(){return on},sfx};
+ function duck(b){if(master)master.gain.value=b?.12:.55;if(sfxOut)sfxOut.gain.value=b?.45:.8}
+ return{start,stop,unlock,duck,get on(){return on},sfx};
 })();
 let sfxOn=(()=>{try{return localStorage.getItem('race-sfx')!=='off'}catch(e){return true}})();
 const SFX=new Proxy({},{get:(_,k)=>(...a)=>{try{Music.sfx[k](...a)}catch(e){}}});
@@ -461,7 +469,7 @@ function watchSeats(){
  const rid=G&&G.raceId;if(rid===seatsFor)return;seatsFor=rid;
  if(unsubSeats){unsubSeats();unsubSeats=null}SEATS={};
  if(!rid)return;
- unsubSeats=db.collection('games/actual/seats').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x=d.data();if(x.raceId===rid)n[d.id]=x});SEATS=n;onData()},()=>{});
+ unsubSeats=db.collection('games/actual/seats').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x=d.data();if(x.raceId===rid)n[d.id]=x});SEATS=n;onData();try{Voice.sync();renderVoice()}catch(_){}},()=>{});
 }
 let routed=false;
 function route(){if(routed)return;routed=true;
@@ -723,7 +731,7 @@ const wait=()=>new Promise((r,j)=>decision=v=>v==='__abort'?j(new Error('abort')
 function ask(q,yes){return new Promise(r=>{$('mq').textContent=q;$('mYes').textContent=yes||'Sí';$('modal').classList.add('on');$('mYes').onclick=()=>{$('modal').classList.remove('on');r(true)};$('mNo').onclick=()=>{$('modal').classList.remove('on');r(false)}})}
 
 function strip(){const o=Object.keys(SEATS).sort((a,b)=>{const A=SEATS[a],B=SEATS[b];if(A.fin!==B.fin)return A.fin?-1:1;if(A.fin)return A.finRound-B.finRound||B.p-A.p;return B.p-A.p||A.l-B.l});
- $('pos').innerHTML=o.map((u,r)=>{const s=SEATS[u];const status=s.bot?'bot':s.fin?'meta':G.status==='choose'?(s.readyRound===G.round?`${s.gear}ª · listo`:'pensando…'):(s.st||'');return `<span class="${u===(G&&G.active)?'act':''}"><span class="dot" style="background:${colOf(u)};color:${ink(colOf(u))};width:18px;height:18px;font-size:11px">${r+1}</span>${esc(nameOf(u))}${status?` <em>${esc(status)}</em>`:''}</span>`}).join('')}
+ $('pos').innerHTML=o.map((u,r)=>{const s=SEATS[u];const status=(s.voice&&!s.isBot?'voz · ':'')+(s.bot?'bot':s.fin?'meta':G.status==='choose'?(s.readyRound===G.round?`${s.gear}ª · listo`:'pensando…'):(s.st||''));return `<span class="${u===(G&&G.active)?'act':''}"><span class="dot" style="background:${colOf(u)};color:${ink(colOf(u))};width:18px;height:18px;font-size:11px">${r+1}</span>${esc(nameOf(u))}${status?` <em>${esc(status)}</em>`:''}</span>`}).join('')}
 
 function renderBoard(){
  const s=seat();if(!s||!PRIV)return;
@@ -1011,6 +1019,65 @@ $('burger').onclick=e=>{e.stopPropagation();const o=$('dd').hidden;$('dd').hidde
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mbtns'))closeDD()});
 $('zoom').addEventListener('click',()=>closeDD());$('homeBtn').addEventListener('click',()=>closeDD());
 applyTone();
+/* ---------- chat de voz en vivo (como llamada grupal) ---------- */
+let needTap=false;
+const Voice=(()=>{
+ let stream=null,on=false,muted=false,vs='';const P={};const handled={};
+ const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+ function audioEl(u){let a=document.getElementById('va-'+u);if(!a){a=document.createElement('audio');a.id='va-'+u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a)}return a}
+ function gathered(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
+ function makePC(u,peerVs){const pc=new RTCPeerConnection(ICE);stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  pc.ontrack=e=>{const a=audioEl(u);a.srcObject=e.streams[0];a.play().catch(()=>{needTap=true})};
+  pc.onconnectionstatechange=()=>renderVoice();
+  P[u]={pc,ts:0,vs:peerVs};return pc}
+ function close(u){const x=P[u];if(x){try{x.pc.close()}catch(_){}delete P[u]}const a=document.getElementById('va-'+u);if(a)a.remove()}
+ async function offer(u){const pv=SEATS[u].vs;const pc=makePC(u,pv);const o=await pc.createOffer();await pc.setLocalDescription(o);await gathered(pc);
+  if(P[u]&&P[u].pc===pc){const ts=Date.now();P[u].ts=ts;await W(sref(u),{['sig_'+ME]:{type:'offer',sdp:pc.localDescription.sdp,ts,to:pv,from:vs}},true)}}
+ function sync(){
+  if(!on)return;
+  if(!SEATS[ME]){leave(true);return}
+  const peers=Object.keys(SEATS).filter(u=>u!==ME&&SEATS[u].voice&&SEATS[u].vs&&!SEATS[u].isBot);
+  for(const u of Object.keys(P))if(!peers.includes(u))close(u);
+  const mine=SEATS[ME];
+  for(const u of peers){
+   const sig=mine['sig_'+u];const pv=SEATS[u].vs;
+   if(ME<u){ // yo llamo
+    if(P[u]&&(P[u].vs!==pv||(P[u].pc.connectionState==='failed'&&Date.now()-P[u].ts>6000)))close(u);
+    if(!P[u]){offer(u).catch(e=>console.warn(e));continue}
+    const x=P[u];if(sig&&sig.type==='answer'&&sig.to===vs&&sig.ts>=x.ts&&x.pc.signalingState==='have-local-offer')x.pc.setRemoteDescription({type:'answer',sdp:sig.sdp}).catch(e=>console.warn(e));
+   }else{ // yo contesto
+    if(sig&&sig.type==='offer'&&sig.to===vs&&sig.ts>(handled[u]||0)){handled[u]=sig.ts;close(u);const pc=makePC(u,pv);
+     (async()=>{await pc.setRemoteDescription({type:'offer',sdp:sig.sdp});const a=await pc.createAnswer();await pc.setLocalDescription(a);await gathered(pc);
+      await W(sref(u),{['sig_'+ME]:{type:'answer',sdp:pc.localDescription.sdp,ts:Date.now(),to:sig.from}},true)})().catch(e=>console.warn(e))}
+   }
+  }
+  renderVoice()}
+ async function join(){
+  if(!SEATS[ME]){toast('Entra a una sala para usar el chat de voz.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){toast('No se pudo usar el micrófono. Revisa el permiso del micrófono para esta página.');return}
+  on=true;muted=false;vs=Math.random().toString(36).slice(2,10);Object.keys(handled).forEach(k=>delete handled[k]);
+  try{Music.duck(true)}catch(_){}
+  await W(sref(ME),{voice:true,vs},true);sync();renderVoice()}
+ async function leave(silent){on=false;Object.keys(P).forEach(close);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  try{Music.duck(false)}catch(_){}
+  if(!silent&&SEATS[ME])await W(sref(ME),{voice:false},true);renderVoice()}
+ function toggleMute(){muted=!muted;if(stream)stream.getAudioTracks().forEach(t=>t.enabled=!muted);renderVoice()}
+ const live=()=>Object.values(P).filter(x=>x.pc.connectionState==='connected').length;
+ return{join,leave,toggleMute,sync,live,get on(){return on},get muted(){return muted}};
+})();
+const MIC_ON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const MIC_OFF='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 3l16 18" stroke="#e63946" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function renderVoice(){
+ const inCall=Object.keys(SEATS).filter(u=>SEATS[u].voice&&!SEATS[u].isBot);
+ const vi=$('voiceInfo');if(vi)vi.textContent=Voice.on?`En la llamada: ${inCall.map(nameOf).join(', ')||'solo tú'} · ${Voice.live()} conectado${Voice.live()===1?'':'s'}`:(inCall.length?`En la llamada: ${inCall.map(nameOf).join(', ')}`:'Nadie en la llamada todavía');
+ $('voiceJoin').hidden=Voice.on;$('voiceLeave').hidden=!Voice.on;$('voiceMute').hidden=!Voice.on;
+ $('voiceMute').textContent=Voice.muted?'Activar mi micrófono':'Silenciar mi micrófono';
+ const bg=$('burger');bg.classList.toggle('incall',Voice.on&&!Voice.muted);bg.classList.toggle('inmute',Voice.on&&Voice.muted);
+}
+$('voiceJoin').onclick=()=>{Voice.join();closeDD()};$('voiceLeave').onclick=()=>{Voice.leave();closeDD()};$('voiceMute').onclick=()=>{Voice.toggleMute()};
+document.addEventListener('pointerdown',()=>{if(needTap){needTap=false;document.querySelectorAll('audio[id^=va-]').forEach(a=>a.play().catch(()=>{needTap=true}))}},{capture:true});
+
 /* los puntos se calculan del historial: ver stats() */
 $('editMe').onclick=openEdit;
 $('meChip').onclick=()=>{if(me()&&$('vHome').classList.contains('on'))openEdit()};
