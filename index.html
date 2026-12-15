@@ -94,7 +94,7 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
     <div id="regExtra" hidden>
       <label for="regName"><b>Tu nombre de piloto</b></label>
       <input id="regName" maxlength="14" placeholder="Ej: Jordy" autocomplete="nickname" style="margin:6px 0 12px">
-      <b>Tu color (queda fijo)</b>
+      <b>Tu color</b>
       <div class="colors" id="regColors"></div>
     </div>
     <button class="go" id="authBtn" style="width:100%">Entrar</button>
@@ -140,6 +140,7 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
   <div class="tab on" id="tabRace"></div>
   <div class="tab" id="tabTable"><div class="card-box"><h2 style="font-size:20px;margin-bottom:4px">Ranking</h2><p class="note" style="margin:0 0 8px">Puntos por carrera: 1º 10 · 2º 7 · 3º 5 · 4º 3 · 5º 2 · 6º 1</p><div id="tableBox"></div></div></div>
   <div class="tab" id="tabHist"><div id="histBox"></div></div>
+  <div style="padding:0 12px 8px"><button id="editMe" style="width:100%">Editar mi piloto (nombre y color)</button></div>
   <div style="padding:0 12px 20px"><button id="logout" style="width:100%;background:none;color:var(--mute);font-weight:600">Cerrar sesión</button></div>
 </section>
 
@@ -449,7 +450,7 @@ function route(){if(routed)return;routed=true;
 function onData(){
  if(!routed)return;
  if(me()){theme(me().color);renderChip()}
- if($('vReg').classList.contains('on')){buildReg();if(me()){theme(me().color);renderChip();view('vHome');renderHome()}return}
+ if($('vReg').classList.contains('on')){buildReg();if(mode==='edit')return;if(me()){theme(me().color);renderChip();view('vHome');renderHome()}return}
  renderHome();renderTable();
  if($('vGame').classList.contains('on'))gameTick();
  else if(G&&(G.status==='choose'||G.status==='reveal')&&inRace()&&(!leftGame||(G.status==='reveal'&&G.active===ME)))enterGame();
@@ -460,7 +461,7 @@ function renderChip(){const p=me();if(!p){$('meChip').innerHTML='';return}const 
 /* ---------- registro / entrar ---------- */
 let regColor=null,mode='login';
 function showAuth(){view('vReg');setMode(mode)}
-function setMode(m){mode=m;const reg=m==='reg',prof=m==='prof';
+function setMode(m){mode=m;if(m==='edit'){setEditMode();return}const reg=m==='reg',prof=m==='prof';
  $('authT').textContent=prof?'Completa tu piloto':reg?'Crear cuenta':'Entrar';
  $('authP').textContent=prof?'Elige tu nombre y tu color. Quedan fijos.':reg?'Una sola vez: correo, clave, nombre y color. Después entras directo.':'Entra con tu correo y tu clave. La sesión queda guardada en este celular.';
  $('regExtra').hidden=!(reg||prof);$('credBox').hidden=prof;
@@ -470,13 +471,31 @@ function setMode(m){mode=m;const reg=m==='reg',prof=m==='prof';
  $('aPass').autocomplete=reg?'new-password':'current-password';
  $('regMsg').textContent='';buildReg()}
 function showProfileStep(){view('vReg');setMode('prof')}
+function setEditMode(){
+ $('authT').textContent='Editar mi piloto';$('authP').textContent='Cambia tu nombre o tu color. Los colores que ya usan otros pilotos aparecen bloqueados.';
+ $('regExtra').hidden=false;$('credBox').hidden=true;$('authBtn').textContent='Guardar cambios';
+ $('authSwap').hidden=false;$('authSwap').textContent='Cancelar';$('authForgot').hidden=true;$('regMsg').textContent='';buildReg()}
+function openEdit(){const p=me();if(!p)return;$('regName').value=p.name||'';regColor=p.color;theme(p.color);view('vReg');setMode('edit')}
+async function saveEdit(){
+ const p=me();const name=$('regName').value.trim().slice(0,14);
+ if(!name){$('regMsg').textContent='Escribe tu nombre de piloto.';return}
+ if(!regColor){$('regMsg').textContent='Elige tu color.';return}
+ const old=p.color;
+ if(regColor!==old){
+  if(Object.entries(PL).some(([u,x])=>u!==ME&&x.color===regColor)){$('regMsg').textContent='Ese color ya es de otro piloto. Elige otro.';regColor=null;buildReg();return}
+  try{await db.doc('colors/'+regColor.slice(1)).set({uid:ME,name})}catch(e){let mine=false;try{const c=await db.doc('colors/'+regColor.slice(1)).get();mine=c.exists&&c.data().uid===ME}catch(_){}
+   if(!mine){$('regMsg').textContent='Ese color estuvo reservado por otro piloto. Elige otro.';regColor=null;buildReg();return}}
+ }
+ await db.doc('players/'+ME).update({name,color:regColor});
+ if(regColor!==old){try{await db.doc('colors/'+old.slice(1)).delete()}catch(_){}}
+ theme(regColor);view('vHome');renderHome();renderChip();renderTable();renderHist()}
 function buildReg(){
  const taken={};Object.entries(PL).forEach(([u,p])=>{if(u!==ME)taken[p.color]=p.name});
  if(regColor&&taken[regColor])regColor=null;
  $('regColors').innerHTML=Object.entries(COLORS).map(([c,[n,ik]])=>`<button data-c="${c}" style="background:${c};color:${ik}" aria-pressed="${c===regColor}" ${taken[c]?'disabled':''}>${n}${taken[c]?`<small>de ${esc(taken[c])}</small>`:''}</button>`).join('');
 }
 $('regColors').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;regColor=b.dataset.c;theme(regColor);buildReg()};
-$('authSwap').onclick=()=>setMode(mode==='reg'?'login':'reg');
+$('authSwap').onclick=()=>{if(mode==='edit'){theme(me().color);view('vHome');renderHome();return}setMode(mode==='reg'?'login':'reg')};
 $('authForgot').onclick=async()=>{const m=$('aMail').value.trim();if(!m){$('regMsg').textContent='Escribe tu correo arriba y vuelve a tocar.';return}
  try{await AUTH.sendPasswordResetEmail(m);$('regMsg').textContent='Te enviamos un correo para cambiar la clave.'}catch(e){$('regMsg').textContent=errText(e)}};
 function errText(e){const c=(e&&e.code)||'';return ({'auth/invalid-email':'Ese correo no es válido.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta».','auth/weak-password':'La clave debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o clave incorrectos.','auth/wrong-password':'Correo o clave incorrectos.','auth/user-not-found':'No hay cuenta con ese correo.','auth/too-many-requests':'Demasiados intentos. Espera un momento.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'})[c]||(e&&e.message)||'Algo falló.'}
@@ -490,6 +509,7 @@ async function saveProfile(){
 $('authBtn').onclick=async()=>{
  const b=$('authBtn');b.disabled=true;$('regMsg').textContent='Un momento…';
  try{
+  if(mode==='edit'){await saveEdit();return}
   if(mode==='prof'){await saveProfile();return}
   const m=$('aMail').value.trim(),p=$('aPass').value;
   if(mode==='login'){await AUTH.signInWithEmailAndPassword(m,p);return}
@@ -550,7 +570,7 @@ function renderTable(){
  ${rows.length?`<table><thead><tr><th>#</th><th>Piloto</th><th class="n">Pts</th><th class="n">Carr.</th><th class="n">Vict.</th><th class="n">Podios</th><th class="n">Prom.</th></tr></thead><tbody>${rows.map(([u,s],i)=>`<tr${u===ME?' class="mine"':''}><td><b>${i+1}</b></td><td><span class="dot" style="background:${esc(s.color)};width:14px;height:14px"></span> ${esc(s.name)}${u===ME?' (tú)':''}<div class="bar"><i style="width:${s.pts/max*100}%;background:${esc(s.color)}"></i></div></td><td class="n"><b>${s.pts}</b></td><td class="n">${s.races}</td><td class="n">${s.wins}</td><td class="n">${s.pods}</td><td class="n">${s.races?(s.pts/s.races).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Aún no hay pilotos.</p>'}`;
  $('rankSeg').onclick=e=>{const b=e.target.closest('button');if(b){rankMode=b.dataset.m;renderTable()}}}
 function renderHist(){
- $('histBox').innerHTML=HIST.length?HIST.map(h=>`<div class="race"><h3>${new Date(h.date).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'})} · ${h.laps} vuelta${h.laps>1?'s':''} · ${h.rounds} rondas</h3><ol>${(h.results||[]).map(r=>`<li><span class="dot" style="background:${esc(r.color)};width:14px;height:14px"></span> ${esc(r.name)} · +${r.pts} pts</li>`).join('')}</ol></div>`).join(''):'<div class="card-box"><p class="note" style="margin:0">Todavía no hay carreras terminadas. ¡La primera los espera!</p></div>'}
+ $('histBox').innerHTML=HIST.length?HIST.map(h=>`<div class="race"><h3>${new Date(h.date).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'})} · ${h.laps} vuelta${h.laps>1?'s':''} · ${h.rounds} rondas</h3><ol>${(h.results||[]).map(r=>{const cur=PL[r.uid]||r;return `<li><span class="dot" style="background:${esc(cur.color)};width:14px;height:14px"></span> ${esc(cur.name)} · +${r.pts} pts</li>`}).join('')}</ol></div>`).join(''):'<div class="card-box"><p class="note" style="margin:0">Todavía no hay carreras terminadas. ¡La primera los espera!</p></div>'}
 
 async function createRoom(){
  const raceId='r'+Date.now().toString(36);
@@ -949,6 +969,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mbtns'))close
 $('zoom').addEventListener('click',()=>closeDD());$('homeBtn').addEventListener('click',()=>closeDD());
 applyTone();
 /* los puntos se calculan del historial: ver stats() */
+$('editMe').onclick=openEdit;
+$('meChip').onclick=()=>{if(me()&&$('vHome').classList.contains('on'))openEdit()};
 $('logout').onclick=async()=>{if(await ask('¿Cerrar sesión en este celular?','Cerrar sesión')){if(AUTH)await AUTH.signOut();location.reload()}};
 }
 </script>
