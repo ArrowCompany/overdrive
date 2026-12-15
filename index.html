@@ -862,9 +862,9 @@ async function runTurn(){
  }
  // 4 rebufo
  if(CTX.step===4){setStep(4);$('phS').textContent='Rebufo';const p=seat().p;
-  if(occAt(p,ME).length||occAt(p+1,ME).length){$('msg').textContent='Tienes un carro al lado o justo delante: ¿tomas rebufo? +2 casillas. Si el rebufo te pasa una curva, no pagas ni haces trompo.';acts([['no','No'],['yes','Tomar rebufo',true]]);
+  if(occAt(p,ME).length||occAt(p+1,ME).length||occAt(p+2,ME).length){$('msg').textContent='Tienes un carro al lado o hasta 2 casillas delante: ¿tomas rebufo? +2 casillas. Si el rebufo te pasa una curva, no pagas ni haces trompo.';acts([['no','No'],['yes','Tomar rebufo',true]]);
    if(await wait()==='yes'){CTX.slipFrom=p;await setCtx({},`${nameOf(ME)} toma rebufo: +2.`);await moveTo(p+2)}acts([])}
-  else{$('msg').textContent='Rebufo: no hay carro pegado. No aplica.';await sleep(700)}
+  else{$('msg').textContent='Rebufo: no hay ningún carro a tu lado ni hasta 2 casillas delante. No aplica.';await sleep(700)}
   CTX.step=5;await setCtx({});
  }
  // 5 curvas
@@ -962,7 +962,7 @@ async function botTurn(u,count){
  if(n>=2&&rank>=n-(n>=5?2:1))speed++;
  let[np,l]=land(start+speed);
  const preSlip=np;
- if(occAt(np,u).length||occAt(np+1,u).length)[np,l]=land(np+2);
+ if(occAt(np,u).length||occAt(np+1,u).length||occAt(np+2,u).length)[np,l]=land(np+2);
  let heat=s.heat,gear=s.gear,spun=false,note='';const cr=[];
  for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>start&&abs<=preSlip)cr.push([abs,lim,nm])}
  cr.sort((a,b)=>a[0]-b[0]);
