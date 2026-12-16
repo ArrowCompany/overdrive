@@ -798,7 +798,7 @@ async function syncCars(){
   if(anim[u])continue;
   if(d.p===s.p&&d.l===s.l){placeCar(u);continue}
   const diff=s.p-d.p;
-  if(diff>0&&diff<=30){if(G&&G.status==='reveal'&&!full){camU=u;free=false}anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:0;placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
+  if(diff>0&&diff<=30){if(G&&G.status==='reveal'&&!full){camU=u;free=false}anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:inLane(d.p);placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
   else{DISP[u]={p:s.p,l:s.l};placeCar(u)}
  }
 }
@@ -963,8 +963,12 @@ async function maybeStartReveal(){
 
 /* --- fase 2: mi turno --- */
 let markMode=null,coolMax=0;
+/* carril interno de cada casilla: el del lado hacia donde gira la próxima curva */
+const INNER=(()=>{const da=t=>{const a1=SP[(t+1)%N][2],a0=SP[(t-1+N)%N][2];return Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0))};const sg=SP.map((_,t)=>da(t)),w=t=>sg[(t-1+N)%N]+sg[t%N]+sg[(t+1)%N],r=[];for(let t=0;t<N;t++){let k=0;while(k<N&&Math.abs(w(t+k))<.25)k++;r.push(w(t+k)>0?1:0)}return r})();
+const inLane=p=>INNER[((Math.floor(p)%N)+N)%N];
+const laneAt=(p,me_)=>{const i=inLane(p);return occAt(p,me_).some(x=>SEATS[x].l===i)?1-i:i};
 const occAt=(p,me_)=>Object.keys(SEATS).filter(u=>u!==me_&&!SEATS[u].fin&&SEATS[u].p===p);
-function landing(p){while(occAt(p,ME).length>=2)p--;const l=occAt(p,ME).some(u=>SEATS[u].l===0)?1:0;return[p,l]}
+function landing(p){while(occAt(p,ME).length>=2)p--;const l=laneAt(p,ME);return[p,l]}
 async function setCtx(c,m){Object.assign(CTX,c);await W(gref(),{ctx:JSON.parse(JSON.stringify(CTX)),ctxAt:Date.now(),msg:m||G.msg||''},true)}
 async function moveTo(p){const[np,l]=landing(p);await W(sref(ME),{p:np,l},true);const steps=Math.abs(np-(DISP[ME]||{p:np}).p);await sleep(Math.min(30,steps)*175+250);return np}
 let CTX={};
@@ -1030,7 +1034,7 @@ async function runTurn(){
    const nS=CTX.gear<=2?1:2;for(let k=0;k<heat;k++)PRIV.discard.push('H');for(let k=0;k<nS;k++)PRIV.hand.push('S');
    $('msg').textContent=`¡TROMPO en ${nm}! Necesitabas ${over} de calor y tenías ${heat}. Pagas todo, vuelves antes de la curva, bajas a 1ª y recibes ${nS} de estrés.`;
    await setCtx({},`¡TROMPO de ${nameOf(ME)} en ${nm}!`);await spinFx(ME);
-   let b=abs-1;while(occAt(b,ME).length>=2)b--;const l=occAt(b,ME).some(u=>SEATS[u].l===0)?1:0;
+   let b=abs-1;while(occAt(b,ME).length>=2)b--;const l=laneAt(b,ME);
    await savePriv();await W(sref(ME),{p:b,l,heat:0,gear:1,st:'trompo'},true);await sleep(1600);break}
   CTX.step=6;await setCtx({});
  }
@@ -1108,7 +1112,7 @@ async function botTurn(u,count){
  let speed=vals.reduce((a,b)=>a+b,0);const o=G.order||[],rank=o.indexOf(u),n=o.length;
  await W(gref(),{ctx:{uid:u,step:1,start,gear:s.gear,cards:vals.map(v=>({t:'N',v})),speed,extra:0,bot:true},ctxAt:Date.now(),msg:`Bot por ${nameOf(u)}: ${vals.join(' + ')} = ${speed}.`},true);
  await sleep(1000);
- const land=p=>{while(occAt(p,u).length>=2)p--;return[p,occAt(p,u).some(x=>SEATS[x].l===0)?1:0]};
+ const land=p=>{while(occAt(p,u).length>=2)p--;return[p,laneAt(p,u)]};
  if(n>=2&&rank>=n-(n>=5?2:1))speed++;
  let[np,l]=land(start+speed);
  const preSlip=np;
