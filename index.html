@@ -503,6 +503,7 @@ const Music=(()=>{
   comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
   master=ctx.createGain();master.gain.value=.55;master.connect(comp);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  setTimeout(loadCrash,0);
  }
  function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
  function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);env(g,t,.003,.9,.24);o.connect(g).connect(master);o.start(t);o.stop(t+.3)}
@@ -525,6 +526,9 @@ const Music=(()=>{
  function ensure(){if(!ctx)init();if(ctx.state==='suspended'&&on)ctx.resume();return ctx&&ctx.state==='running'}
  let sfxOut=null;function out(){if(!sfxOut){sfxOut=ctx.createGain();sfxOut.gain.value=.8;sfxOut.connect(comp)}return sfxOut}
  function sfxCtx(){if(!sfxOn)return null;if(!ctx)init();if(ctx.state==='suspended')ctx.resume();return ctx}
+ let crashBuf=null,crashLoading=false;
+ function loadCrash(){if(crashBuf||crashLoading||!ctx)return;crashLoading=true;fetch('sfx/choque.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko))).then(b=>{crashBuf=b}).catch(()=>{crashLoading=false})}
+ function crash(){const c=sfxCtx();if(!c)return;loadCrash();if(!crashBuf){blip(1400,900,.25,'sawtooth',.12);hiss(.9,2500,.4,'bandpass',0,800);return}const s=c.createBufferSource(),g=c.createGain();s.buffer=crashBuf;g.gain.value=1;s.connect(g).connect(out());s.start()}
  function blip(fr,to,dur,type,vol,delay){const c=sfxCtx();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out());o.start(t);o.stop(t+dur+.02)}
  function hiss(dur,fr,vol,type,delay,sweep){const c=sfxCtx();if(!c)return;const t=c.currentTime+(delay||0),s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf;s.loop=true;b.type=type||'bandpass';b.frequency.setValueAtTime(fr,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=type==='bandpass'?6:1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(g).connect(out());s.start(t);s.stop(t+dur+.02)}
  const sfx={
@@ -536,7 +540,7 @@ const Music=(()=>{
   boost:()=>{hiss(.6,400,.5,'bandpass',0,4000);blip(120,480,.6,'sawtooth',.12)},
   slip:()=>{hiss(.45,6000,.35,'highpass',0,1500)},
   heat:()=>{hiss(.35,7000,.25,'highpass',0,3000);blip(220,110,.2,'square',.08)},
-  spin:()=>{blip(1400,900,.25,'sawtooth',.12);blip(1300,800,.25,'sawtooth',.1,.22);blip(1200,700,.3,'sawtooth',.1,.44);hiss(.9,2500,.4,'bandpass',0,800)},
+  spin:()=>crash(),
   turn:()=>{blip(880,null,.12,'triangle',.25);blip(1320,null,.2,'triangle',.25,.13)},
   round:()=>{blip(660,null,.08,'triangle',.15)},
   win:()=>{[523,659,784,1047].forEach((n,i)=>blip(n,null,.25,'square',.15,i*.14));blip(1047,null,.6,'triangle',.2,.56)}
