@@ -82,9 +82,9 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .colors button{min-height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid #ffffff1f;font-size:13px}
 .colors button[aria-pressed=true]{border-color:#fff}
 .models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
-.models button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:84px;background:linear-gradient(#7b8088,#5d6168);color:#fff;text-shadow:0 1px 2px #000;border:3px solid #ffffff1f;border-radius:12px;font-size:13px}
+.models button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;min-height:84px;background:radial-gradient(ellipse at 50% 35%,#6b4a2c,#3a2412 80%);color:#fff;text-shadow:0 1px 2px #000;border:3px solid #ffffff1f;border-radius:12px;font-size:13px}
 .models button[aria-pressed=true]{border-color:var(--me)}
-.models svg{width:84px;height:54px}
+.models svg{width:104px;height:83px}
 .colors button small{font-weight:600;opacity:.85}
 </style>
 <section class="view pad" id="vReg">
@@ -623,7 +623,7 @@ async function saveEdit(){
  if(regColor!==old){try{await db.doc('colors/'+old.slice(1)).delete()}catch(_){}}
  theme(regColor);view('vHome');renderHome();renderChip();renderTable();renderHist()}
 let regModel='f1';
-function buildModels(){const c=regColor||'#8a8f98';$('regModels').innerHTML=Object.entries(MODELS).map(([k,[n]])=>`<button type="button" data-m="${k}" aria-pressed="${k===regModel}"><svg viewBox="-20 -13 40 26" aria-hidden="true">${carBody(k,c)}</svg>${n}</button>`).join('')}
+function buildModels(){const c=regColor||'#8a8f98';$('regModels').innerHTML=Object.entries(MODELS).map(([k,[n]])=>`<button type="button" data-m="${k}" aria-pressed="${k===regModel}"><svg viewBox="-25 -29 50 40" aria-hidden="true">${M3.render(k,c,0.55,55)}</svg>${n}</button>`).join('')}
 function buildReg(){buildModels();
  const taken={};Object.entries(PL).forEach(([u,p])=>{if(u!==ME)taken[p.color]=p.name});
  if(regColor&&taken[regColor])regColor=null;
