@@ -56,6 +56,66 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .pad{padding:16px}
 .note{font-size:13px;color:var(--mute)}
 .card-box{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:12px}
+
+/* ---------- tableros tipo cabina (Deportivo / Rally) ---------- */
+.ck{display:none;flex-direction:column;gap:6px;flex:none;position:relative;z-index:1}
+.dash.ckD .ck,.dash.ckE .ck{display:flex}
+.dash.ckD .seq,.dash.ckD .row,.dash.ckE .seq,.dash.ckE .row{display:none}
+.ck h4{margin:0;font:700 11px Barlow;letter-spacing:.5px}
+.ckmid{display:grid;grid-template-columns:.8fr 1.3fr .8fr 76px;gap:5px}
+.ckz{border-radius:12px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:112px}
+.ckz small{font:700 12px Barlow}
+.ckdeck{width:34px;height:48px;border-radius:6px;background:repeating-conic-gradient(#111 0 25%,#eee 0 50%) 0 0/9px 9px;border:3px solid var(--me);box-shadow:3px 3px 0 #0008,6px 6px 0 #0005}
+.ckheat{position:relative;width:70px;height:50px}
+.ckheat i{position:absolute;width:30px;height:44px;border-radius:5px;background:linear-gradient(160deg,#ff7a3a,#c1121f);border:2px solid #fff3;box-shadow:2px 2px 4px #0008;display:grid;place-items:center;font-style:normal;font-size:11px}
+.ckheat i.pay{opacity:.35;outline:2px dashed #ff5a5a}
+.ckrules{font-size:8.5px;text-align:center;line-height:1.25;opacity:.85}
+.cklev{border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cklev svg{display:block}.cklev .gpos{cursor:pointer}.cklev .gpos.lock text{opacity:.3;text-decoration:line-through}
+.cktable{display:flex;align-items:center;gap:8px;border-radius:12px;padding:5px 10px;min-height:46px}
+.cktable .slots{min-height:36px}
+.ckvel{margin-left:auto;font:700 12px Barlow}.ckvel b{font:20px "Russo One";margin-left:4px}
+.cksteps{display:flex;justify-content:space-between;gap:2px}
+.ckst{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1;min-width:0}
+.ckst em{font-style:normal;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Deportivo */
+.dash.ckD{background:linear-gradient(#0d1014,#1b1f24 40%,#14171b)!important;overflow-x:hidden}
+.ckD .ckwind{height:20px;margin:-6px -10px 0;background:linear-gradient(#5c7b96,#2b3d4f);border-bottom:3px solid #000;border-radius:0 0 50% 50%/0 0 100% 100%}
+.ckD .ckhood{display:flex;align-items:center;gap:4px;margin-top:-4px}
+.ckD .ckg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#22272d,#07080a 70%);border:3px solid #8b939c;box-shadow:0 0 0 2px #000,inset 0 0 10px #000;display:grid;place-items:center;position:relative}
+.ckD .ckg.h{border-color:#c1121f}
+.ckD .ckg b{font:24px "Russo One";color:#fff;position:relative;z-index:1}
+.ckD .ckg small{position:absolute;bottom:9px;font:700 7.5px Barlow;letter-spacing:1px;color:#9fb0c0}
+.ckD .ckg .nd{position:absolute;width:3px;height:28px;left:50%;top:8px;margin-left:-1.5px;transform-origin:50% 100%;border-radius:2px;background:#ff3b3b;transition:transform .5s}
+.ckD .ckg.h .nd{background:#ffb020}
+.ckD .cksteps{flex:1;flex-wrap:wrap;justify-content:center;gap:3px 2px}
+.ckD .ckst{flex:0 0 23%}
+.ckD .ckst .si{width:24px;height:24px;border-radius:6px;background:#000;display:grid;place-items:center;color:#3a4148;box-shadow:inset 0 0 0 1px #333}
+.ckD .ckst.done .si{color:#6b7580}
+.ckD .ckst.on .si{color:var(--me);box-shadow:0 0 8px var(--me),inset 0 0 0 1px var(--me)}
+.ckD .ckst em{color:#8a96a3}.ckD .ckst.on em{color:#fff}
+.ckD .ckz,.ckD .cklev,.ckD .cktable{background:#0a0c0e;border:1px solid #2c3238;box-shadow:inset 0 2px 6px #000}
+.ckD .ck h4{color:#9fb0c0}
+.ckD .ckwheel{position:absolute;left:50%;bottom:-170px;width:340px;height:340px;margin-left:-170px;border-radius:50%;border:24px solid #0a0b0d;box-shadow:inset 0 0 0 3px #2a2f35,0 0 0 3px #2a2f35;pointer-events:none;z-index:0;display:block}
+.ckwheel{display:none}
+.dash.ckD .cards,.dash.ckD .msg,.dash.ckD .acts,.dash.ckD .phase,.dash.ckD .reveal{position:relative;z-index:1}
+/* Rally */
+.dash.ckE{background:linear-gradient(135deg,#9aa3ab,#d7dde2 30%,#8d969e 55%,#c9cfd4 80%,#7d868e)!important;color:#1d2328}
+.dash.ckE::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 3px);pointer-events:none}
+.ckE .cksteps{background:#20262b;border-radius:10px;padding:5px 4px;box-shadow:inset 0 2px 6px #000,0 1px 0 #fff8}
+.ckE .ckst .si{width:22px;height:30px;border-radius:5px;background:linear-gradient(#5b6268,#2b3035);display:grid;place-items:end center;padding-bottom:3px;color:#9aa3ab;position:relative;box-sizing:border-box}
+.ckE .ckst .si::after{content:'';position:absolute;top:3px;left:50%;margin-left:-4px;width:8px;height:8px;border-radius:50%;background:#333;box-shadow:inset 0 1px 2px #000}
+.ckE .ckst.done .si::after{background:#7a8a7a}
+.ckE .ckst.on .si::after{background:#39ff6a;box-shadow:0 0 8px #39ff6a}
+.ckE .ckst .si svg{width:12px;height:12px}
+.ckE .ckst em{color:#c8d0d8}
+.ckE .ckz,.ckE .cklev,.ckE .cktable{background:#20262b;color:#dfe5ea;box-shadow:inset 0 2px 6px #000,0 1px 0 #fff8}
+.ckE .ck h4{color:#ffd100}
+.ckE .ckcage{position:absolute;top:-10px;width:70px;height:70px;border:9px solid #c1121f;opacity:.85;pointer-events:none;z-index:0}
+.ckE .ckcage.l{left:-30px;border-radius:0 0 100% 0;border-top:0;border-left:0}.ckE .ckcage.r{right:-30px;border-radius:0 0 0 100%;border-top:0;border-right:0}
+.dash.ckE .phase b{color:#0d3a1f}.dash.ckE .phase small,.dash.ckE .afk{color:#2b3238}.dash.ckE .msg{color:#13202a;font-weight:700}
+.ckcage{display:none}.dash.ckE .ckcage{display:block}
+.ckE .ckg,.ckE .ckwind{display:none}.ckE .ckhood{margin:0}
 @media (min-width:900px){
  body.ingame .app{max-width:none}
  body.ingame #vGame{flex-direction:row}
@@ -301,6 +361,8 @@ body.ingame #vGame{flex:1;min-height:0}
             <button id="zoom">Ver todo</button>
             <small>Tono del mapa</small>
             <span class="tones" id="tones"><button data-tone="original">Original</button><button data-tone="suave">Suave</button><button data-tone="fuerte">Fuerte</button></span>
+            <small>Tablero de control</small>
+            <span class="tones" id="dashes"><button data-dash="D">Deportivo</button><button data-dash="E">Rally</button><button data-dash="C">Clásico</button></span>
             <small>Cámara</small>
             <span class="tones" id="cams"><button data-cam="top">Arriba</button><button data-cam="30">Mesa 30°</button><button data-cam="55">Mesa 55°</button></span>
             <small>Chat de voz (llamada en vivo)</small>
@@ -313,10 +375,22 @@ body.ingame #vGame{flex:1;min-height:0}
     </div>
     <div class="hint">Toca el mapa para ver el menú</div>
   </div>
-  <div class="dash">
+  <div class="dash" id="dash">
     <div class="reveal" id="reveal"></div>
     <div class="phase" id="phase"><b id="phT"></b><span style="display:flex;gap:8px;align-items:baseline"><small id="afkT" class="afk"></small><small id="phS"></small></span></div>
     <div class="seq" id="seq"></div>
+    <div class="ckwheel"></div><div class="ckcage l"></div><div class="ckcage r"></div>
+    <div class="ck" id="ck">
+      <div class="ckwind"></div>
+      <div class="ckhood"><div class="ckg v"><div class="nd" id="ckNV"></div><b id="ckV">0</b><small>VELOCIDAD</small></div><div class="cksteps" id="ckSteps"></div><div class="ckg h"><div class="nd" id="ckNH"></div><b id="ckH">6</b><small>CALOR</small></div></div>
+      <div class="ckmid">
+        <div class="ckz"><h4>Mazo</h4><div class="ckdeck"></div><small id="ckDeck">0</small></div>
+        <div class="ckz"><h4>Motor</h4><div class="ckheat" id="ckHeat"></div><div class="ckrules">1→3 · 2→4 = 1🔥<br>marcha 1·2 = enfriar</div></div>
+        <div class="ckz"><h4>Descarte</h4><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 7h14l-1.5 14h-11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 7h18M9 4h6" stroke="currentColor" stroke-width="1.6"/></svg><small id="ckDisc">0</small></div>
+        <div class="cklev"><h4>MARCHA</h4><div id="ckLev"></div><small style="font-size:8.5px;opacity:.8">toca 1·2·3·4</small></div>
+      </div>
+      <div class="cktable"><h4>En la mesa</h4><div class="slots" id="ckSlots"></div><div class="ckvel">Vel.<b id="ckV2">0</b></div></div>
+    </div>
     <div class="row">
       <div class="play">
         <h3>Mis cartas en la mesa · vel. <span id="spd">0</span></h3>
@@ -846,7 +920,7 @@ function comeBack(){const s=SEATS[ME];if(s&&s.bot&&!s.fin){W(sref(ME),{bot:false
 $('vGame').addEventListener('pointerdown',()=>comeBack(),{capture:true});
 async function enterGame(){view('vGame');leftGame=false;if(SEATS[ME])W(sref(ME),{hb:Date.now()},true);comeBack();await ensureDeck();gameTick();cam()}
 let gearRound=-1,sel=new Set(),mark=new Set(),gear=1,payCost=0,decision=null,running=false,starting=false,lastCtxAt=Date.now(),lastCtxKey='';
-function setStep(n){$('seq').innerHTML=SEQ.map((t,i)=>`<span class="${i===n?'on':i<n?'done':''}">${i+1}. ${t}</span>`).join('');const on=$('seq').children[n];on&&on.scrollIntoView({inline:'center',block:'nearest'})}
+function setStep(n){ckStep=n;try{ckSteps()}catch(_){}$('seq').innerHTML=SEQ.map((t,i)=>`<span class="${i===n?'on':i<n?'done':''}">${i+1}. ${t}</span>`).join('');const on=$('seq').children[n];on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 function acts(list){$('acts').innerHTML=list.map(([id,t,go,dis])=>`<button data-a="${id}" class="${go?'go':''}" ${dis?'disabled':''}>${t}</button>`).join('')}
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='confirm')confirmCards();else if(a==='back'){W(sref(ME),{bot:false,afk:0,st:''},true);msg('¡Volviste! Ya juegas tú.')}else if(a==='home'){leftGame=true;view('vHome');renderHome()}else if(decision){const d=decision;decision=null;d(a)}};
 const wait=()=>new Promise((r,j)=>decision=v=>v==='__abort'?j(new Error('abort')):r(v));
@@ -872,6 +946,7 @@ function renderBoard(){
  const heat=s.heat-(choose?payCost:0);
  $('heat').innerHTML=Array.from({length:Math.max(6,s.heat)},(_,k)=>`<b class="${k<heat?'':k<s.heat?'pay':'off'}"></b>`).join('');
  $('deckN').textContent=PRIV.deck.length;$('discN').textContent=PRIV.discard.length;
+ try{ckRender(s,choose,heat)}catch(e){console.warn(e)}
 }
 function renderBanner(){const c=G&&G.ctx;const r=$('reveal');
  if(!c||G.status!=='reveal'||!c.cards){r.classList.remove('on');return}
@@ -1139,6 +1214,24 @@ setInterval(()=>{if(!G||!$('vGame').classList.contains('on'))return;const s=SEAT
 const TONES=[['original','Original','board-original.jpg'],['suave','Suave','board-suave.jpg'],['fuerte','Fuerte','board.jpg']];
 let tone=(()=>{try{return localStorage.getItem('race-tone')||'fuerte'}catch(e){return 'fuerte'}})();
 function applyTone(){const t=TONES.find(x=>x[0]===tone)||TONES[2];$('boardImg').src=t[2];$('tones').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===t[0]))}
+
+/* ---------- cabina: dibujo ---------- */
+const CKI={0:'<path d="M8 4v16M8 12h8M16 4v8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',1:'<rect x="3" y="5" width="9" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="7" width="9" height="13" rx="1.5" fill="currentColor"/>',2:'<path d="M13 2L5 14h6l-2 8 8-12h-6z" fill="currentColor"/>',3:'<path d="M12 2v20M3 7l18 10M21 7L3 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',4:'<path d="M3 8h12M3 12h16M3 16h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 6l4 6-4 6" stroke="currentColor" stroke-width="2.4" fill="none"/>',5:'<path d="M4 20V12a8 8 0 0 1 8-8h8" stroke="currentColor" stroke-width="2.6" fill="none"/><path d="M16 1l4 3-4 3" fill="currentColor"/>',6:'<path d="M5 7h14l-1.5 14h-11z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7h18M9 4h6" stroke="currentColor" stroke-width="2"/>',7:'<rect x="4" y="6" width="10" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 4v8M13 8h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};
+const CKN=['Marcha','Revelar','Adrenal.','Enfriar','Rebufo','Curva','Descartar','Reponer'];
+let ckStep=0;
+function ckSteps(){const e=$('ckSteps');if(!e)return;e.innerHTML=CKN.map((t,i)=>`<div class="ckst ${i===ckStep?'on':i<ckStep?'done':''}"><div class="si"><svg viewBox="0 0 24 24" width="15" height="15">${CKI[i]}</svg></div><em>${t}</em></div>`).join('')}
+function ckLever(g,s,choose){const pos={1:[20,24],2:[20,96],3:[50,24],4:[50,96]},[kx,ky]=pos[g];
+ const lock=n=>{const d=Math.abs(n-s.gear);return n!==g&&(!choose||d>2||(d===2&&s.heat<1))};
+ $('ckLev').innerHTML=`<svg viewBox="0 0 70 120" width="66" height="113"><defs><linearGradient id="ckpl" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".5" stop-color="#e3e8ec"/><stop offset="1" stop-color="#7d868e"/></linearGradient><radialGradient id="ckkb" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${me().color}"/><stop offset="1" stop-color="${(COLORS[me().color]||[])[2]||'#111'}"/></radialGradient></defs><rect x="3" y="3" width="64" height="114" rx="12" fill="url(#ckpl)" stroke="#333" stroke-width="1.5"/><path d="M20 24V96M50 24V96M20 60H50" stroke="#111" stroke-width="9" stroke-linecap="round"/>${[1,2,3,4].map(n=>{const[x,y]=pos[n];return `<g class="gpos ${lock(n)?'lock':''}" data-g="${n}"><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><text x="${x}" y="${n%2?14:116}" text-anchor="middle" font-family="Russo One" font-size="12" fill="#222">${n}</text></g>`}).join('')}<line x1="35" y1="60" x2="${kx}" y2="${ky}" stroke="#555" stroke-width="5" stroke-linecap="round"/><circle cx="${kx}" cy="${ky}" r="12" fill="url(#ckkb)" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 0 4px ${me().color})"/><text x="${kx}" y="${ky+4.5}" text-anchor="middle" font-family="Russo One" font-size="13" fill="#fff" pointer-events="none">${g}</text></svg>`}
+function ckRender(s,choose,heat){const d=$('dash');if(!d||!(d.classList.contains('ckD')||d.classList.contains('ckE')))return;
+ const v=parseInt($('spd').textContent)||0;$('ckV').textContent=$('spd').textContent;$('ckV2').textContent=$('spd').textContent;
+ $('ckNV').style.transform=`rotate(${-120+Math.min(v,20)/20*240}deg)`;$('ckH').textContent=heat;$('ckNH').style.transform=`rotate(${-120+Math.min(heat,8)/8*240}deg)`;
+ $('ckHeat').innerHTML=Array.from({length:Math.max(1,s.heat)},(_,k)=>`<i class="${k>=heat?'pay':''}" style="left:${k*Math.min(7,40/Math.max(1,s.heat-1))}px;top:${(k%2)*3}px">🔥</i>`).join('')+(s.heat?'':'<small style="position:absolute;left:12px;top:16px;opacity:.7">vacío</small>');
+ $('ckDeck').textContent=PRIV.deck.length;$('ckDisc').textContent=PRIV.discard.length;$('ckSlots').innerHTML=$('slots').innerHTML;ckLever(gear,s,choose);ckSteps()}
+$('ckLev').onclick=e=>{const g=e.target.closest('.gpos');if(!g)return;const b=$('nums').querySelector(`button[data-g="${g.dataset.g}"]`);b&&b.click()};
+let dashV=(()=>{try{return localStorage.getItem('race-dash')||'D'}catch(e){return 'D'}})();
+function applyDash(){const d=$('dash');d.classList.toggle('ckD',dashV==='D');d.classList.toggle('ckE',dashV==='E');$('dashes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dash===dashV));try{renderBoard()}catch(_){}}
+$('dashes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dashV=b.dataset.dash;try{localStorage.setItem('race-dash',dashV)}catch(_){}applyDash();closeDD()};
 let raf3=0,last3='';
 function tick3d(){if(camV==='top'){raf3=0;last3='';$('ov3d').innerHTML='';return}
  raf3=requestAnimationFrame(tick3d);if(!map.offsetParent)return;
@@ -1153,6 +1246,7 @@ let camV=(()=>{try{return localStorage.getItem('race-cam')||'top'}catch(e){retur
 function applyCam(){if(camV!=='top'&&!raf3)raf3=requestAnimationFrame(tick3d);const m=$('map');m.classList.toggle('cam30',camV==='30');m.classList.toggle('cam55',camV==='55');$('cams').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===camV))}
 $('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;camV=b.dataset.cam;try{localStorage.setItem('race-cam',camV)}catch(_){}applyCam();closeDD();setTimeout(cam,30)};
 applyCam();
+applyDash();
 $('tones').onclick=e=>{const b=e.target.closest('button');if(!b)return;tone=b.dataset.tone;try{localStorage.setItem('race-tone',tone)}catch(_){}applyTone();closeDD()};
 function closeDD(){$('dd').hidden=true;$('burger').setAttribute('aria-expanded','false')}
 $('burger').onclick=e=>{e.stopPropagation();const o=$('dd').hidden;$('dd').hidden=!o;$('burger').setAttribute('aria-expanded',String(o))};
