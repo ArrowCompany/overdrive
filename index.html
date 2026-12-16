@@ -173,10 +173,10 @@ body.ingame #vGame{flex:1;min-height:0}
 .ov3d{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none;overflow:visible}
 .map.cam30 .ov3d,.map.cam55 .ov3d{display:block}
 .map.cam30 #ov .car .body,.map.cam55 #ov .car .body{opacity:0}
-.tilt{position:absolute;inset:0;transform-origin:50% 60%;transform-style:preserve-3d;transition:transform .5s ease}
-.map.cam30,.map.cam55{perspective:620px;perspective-origin:50% 20%;background:radial-gradient(ellipse at 50% 30%,#5a3b22,#2a190c 75%)}
+.tilt{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d;transition:transform .5s ease}
+.map.cam30,.map.cam55{perspective:var(--persp,620px);perspective-origin:50% 25%;background:radial-gradient(ellipse at 50% 30%,#5a3b22,#2a190c 75%)}
 .map.cam30 .tilt{transform:rotateX(30deg)}
-.map.cam55 .tilt{transform:rotateX(55deg) scale(1.12)}
+.map.cam55 .tilt{transform:rotateX(55deg)}
 .map.cam55 .tilt,.map.cam30 .tilt{will-change:transform}
 .inner{position:absolute;left:0;top:0;width:1152px;height:864px;transform-origin:0 0;transition:transform .5s ease}
 .inner img{display:block;width:1152px;height:864px}
@@ -800,15 +800,16 @@ async function syncCars(){
 }
 async function spinFx(u){SFX.spin();const el=carEl(u);if(!el)return;el.classList.add('spin');await sleep(900);el.classList.remove('spin')}
 const map=$('map'),inner=$('inner');let full=false,camU=null,free=false,V={tx:0,ty:0,sc:.6};
-function fitSc(){return Math.min(map.clientWidth/1152,map.clientHeight/864)}
-function apply(){const W=map.clientWidth,H=map.clientHeight;const sc=V.sc;
+function tiltK(){const m=map.classList;return m.contains('cam55')?.62:m.contains('cam30')?.86:1}
+function fitSc(){return Math.min(map.clientWidth/1152,map.clientHeight/(864*tiltK()))}
+function apply(){const W=map.clientWidth,H=map.clientHeight;map.style.setProperty('--persp',Math.round(Math.max(620,H*1.7))+'px');const sc=V.sc;
  const mw=1152*sc,mh=864*sc;
- V.tx=mw<=W?(W-mw)/2:Math.min(0,Math.max(W-mw,V.tx));V.ty=mh<=H?(H-mh)/2:Math.min(0,Math.max(H-mh,V.ty));
+ V.tx=mw<=W?(W-mw)/2:Math.min(0,Math.max(W-mw,V.tx));V.ty=mh<=H?(tiltK()<1?H-mh-6:(H-mh)/2):Math.min(0,Math.max(H-mh,V.ty));
  inner.style.transform=`translate(${V.tx}px,${V.ty}px) scale(${sc})`}
 function cam(){const W=map.clientWidth,H=map.clientHeight;if(!W)return;
  if(free){apply();$('zoom').textContent='Seguir carro';return}
- if(full||!camU||!SEATS[camU]||SEATS[camU].fin){V.sc=fitSc();apply()}
- else{V.sc=Math.max(.55,Math.min(.8,W/600));const d=DISP[camU]||SEATS[camU];const[x,y]=pos(d.p,0);V.tx=W/2-x*V.sc;V.ty=H*.5-y*V.sc;apply()}
+ if(full||!camU||!SEATS[camU]||SEATS[camU].fin){V.sc=fitSc();V.ty=-1e9;apply()}
+ else{V.sc=Math.max(.55,fitSc(),Math.min(.8,W/600));const d=DISP[camU]||SEATS[camU];const[x,y]=pos(d.p,0);V.tx=W/2-x*V.sc;V.ty=H*.5-y*V.sc;apply()}
  $('zoom').textContent=full?'Seguir carro':'Ver todo'}
 $('zoom').onclick=()=>{if(free){free=false;full=false}else full=!full;cam()};
 /* dedos: arrastrar para mover, pellizcar para acercar, tocar para ocultar el menú */
@@ -1142,7 +1143,7 @@ function tick3d(){if(camV==='top'){raf3=0;last3='';$('ov3d').innerHTML='';return
  if(html!==last3){$('ov3d').innerHTML=html;last3=html}}
 let camV=(()=>{try{return localStorage.getItem('race-cam')||'top'}catch(e){return 'top'}})();
 function applyCam(){if(camV!=='top'&&!raf3)raf3=requestAnimationFrame(tick3d);const m=$('map');m.classList.toggle('cam30',camV==='30');m.classList.toggle('cam55',camV==='55');$('cams').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===camV))}
-$('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;camV=b.dataset.cam;try{localStorage.setItem('race-cam',camV)}catch(_){}applyCam();closeDD()};
+$('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;camV=b.dataset.cam;try{localStorage.setItem('race-cam',camV)}catch(_){}applyCam();closeDD();setTimeout(cam,30)};
 applyCam();
 $('tones').onclick=e=>{const b=e.target.closest('button');if(!b)return;tone=b.dataset.tone;try{localStorage.setItem('race-tone',tone)}catch(_){}applyTone();closeDD()};
 function closeDD(){$('dd').hidden=true;$('burger').setAttribute('aria-expanded','false')}
