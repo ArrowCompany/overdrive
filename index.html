@@ -338,7 +338,7 @@ body.ingame #vGame{flex:1;min-height:0}
 /* ---------- constantes ---------- */
 const SP=[[608.2, 767.3, -3.128], [555.9, 769.5, 3.099], [505.7, 774.3, -3.139], [450.1, 777.2, 3.008], [400.7, 782.8, 2.968], [352.3, 787.7, 3.087], [299.1, 794.7, 3.013], [249.0, 801.9, -3.062], [195.0, 806.6, -3.127], [143.6, 800.7, -2.697], [90.6, 755.4, -1.91], [71.0, 695.6, -1.874], [65.2, 631.6, -1.703], [66.8, 574.7, -1.575], [70.9, 517.5, -1.405], [92.3, 459.6, -1.044], [131.6, 407.9, -0.471], [195.0, 393.1, 0.309], [239.8, 422.5, 0.546], [290.5, 460.2, 0.985], [320.7, 507.9, 1.063], [354.2, 561.8, 1.093], [395.2, 618.2, 0.974], [466.9, 640.9, -0.451], [506.2, 565.7, -1.508], [474.4, 506.1, -2.224], [427.8, 464.9, -2.438], [384.2, 421.8, -2.298], [347.6, 372.2, -2.15], [318.4, 317.6, -1.971], [306.5, 260.0, -1.699], [303.2, 204.0, -1.825], [314.8, 152.3, -1.071], [349.3, 112.6, -0.666], [397.5, 90.1, -0.404], [459.9, 81.2, -0.089], [519.8, 89.9, 0.504], [572.6, 119.9, 0.608], [617.1, 166.5, 1.322], [641.6, 222.8, 1.431], [651.6, 287.1, 1.668], [640.6, 352.0, 1.846], [625.2, 413.6, 1.734], [615.6, 470.0, 1.639], [609.5, 532.2, 1.555], [617.0, 593.9, 1.286], [660.1, 657.6, 0.472], [728.0, 663.0, -0.277], [778.7, 615.2, -1.129], [797.3, 550.8, -1.409], [803.0, 488.5, -1.522], [808.1, 424.3, -1.392], [829.3, 363.0, -1.096], [847.9, 300.9, -1.094], [879.3, 248.8, -0.68], [932.6, 220.3, -0.399], [987.7, 224.3, 0.715], [1007.7, 282.8, 1.207], [1018.2, 352.3, 1.524], [1007.2, 408.6, 1.838], [1004.0, 484.2, 1.431], [1031.6, 546.1, 0.961], [1068.5, 602.7, 1.118], [1083.5, 665.1, 1.568], [1071.1, 730.2, 1.946], [1027.2, 782.8, 2.713], [970.9, 796.0, 3.033], [919.5, 793.3, 3.072], [868.8, 787.8, 3.033], [815.1, 780.9, -3.107], [764.3, 774.9, -3.066], [714.4, 772.3, -3.131], [660.6, 768.2, -3.122]],N=SP.length;
 const CORN=[[12, 4, 'El Pueblo', 124, 711], [19, 3, 'Chimborazo', 250, 338], [25, 2, 'Paso del Cóndor', 531, 638], [36, 6, 'Mirador', 440, 145], [47, 5, 'Curva del Río', 698, 592], [58, 2, 'El Infiernillo', 1029, 198], [65, 4, 'La Hacienda', 1028, 690]];
-const COLORS={'#2a9d55':['Verde','#fff','#0f3b22'],'#e63946':['Rojo','#fff','#4a0f14'],'#1f6fd1':['Azul','#fff','#0c2a55'],'#ffd100':['Amarillo','#111','#4a3d00'],'#f2a33a':['Naranja','#111','#4a2c05'],'#f4f4f4':['Blanco','#111','#3a3a3a'],'#1c1c1c':['Negro','#fff','#000000','#b8bec6'],'#7b2cbf':['Morado','#fff','#2a0f45'],'#556b2f':['Verde militar','#fff','#1f2a10']};
+const COLORS={'#2a9d55':['Verde','#fff','#0f3b22'],'#e63946':['Rojo','#fff','#4a0f14'],'#1f6fd1':['Azul','#fff','#0c2a55'],'#ffd100':['Amarillo','#111','#4a3d00'],'#f2a33a':['Naranja','#111','#4a2c05'],'#1c1c1c':['Negro','#fff','#000000','#b8bec6'],'#7b2cbf':['Morado','#fff','#2a0f45']};
 const PTS=[10,7,5,3,2,1];
 const PODIUM=[[90,70],[36,104],[143,104],[90,162],[90,204],[90,243]];
 const SEQ=['Marcha y cartas','Revelar y mover','Adrenalina','Enfriar / impulso','Rebufo','Curva','Descartar','Reponer'];
@@ -456,7 +456,7 @@ function R3(m,c,head,deg){const S=SPR[m];if(!S)return M3.render(m,c,head,deg);
  const a=Math.atan2(Math.sin(head),Math.cos(head));let best=S.v[0],bd=9;for(const v of S.v){const d=Math.abs(Math.atan2(Math.sin(a-v[0]),Math.cos(a-v[0])));if(d<bd){bd=d;best=v}}
  const[,k,fl]=best,[w,hh,u]=S.sz[k],W=u,H=u*hh/w,cT=Math.cos(deg*Math.PI/180);
  const t=8-H,hx=(c||'').replace('#','').toLowerCase(),own=(S.cols||[]).includes(hx);
- return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}${own?'-'+hx:''}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/>${own?'':`<path d="M-4.5 ${(t-9).toFixed(1)}H4.5L0 ${(t-2).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`}`}
+ return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}${own?'-'+hx:''}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/>`}
 const modelOf=u=>{const m=(PL[u]&&PL[u].model)||(typeof SEATS!=='undefined'&&SEATS[u]&&SEATS[u].botModel);return MODELS[m]?m:'f1'};
 const carBody=(m,c,k)=>(MODELS[m]||MODELS.f1)[1](c,k);
 const CARSVG=(c,m)=>`<svg viewBox="-20 -13 40 26" aria-hidden="true">${carBody(m||((typeof ME!=='undefined'&&PL[ME]&&PL[ME].model)||'f1'),c)}</svg>`;
@@ -583,6 +583,7 @@ function watchSeats(){
 let routed=false;
 function route(){if(routed)return;routed=true;
  if(!me()){showProfileStep();return}
+ if(!COLORS[me().color]){openEdit();setTimeout(()=>{try{$('regMsg').textContent='Tu color ya no está disponible. Elige uno nuevo y toca Guardar.'}catch(_){}},50);return}
  theme(me().color);renderChip();
  if(G&&(G.status==='choose'||G.status==='reveal')&&G.raceId&&inRace())enterGame();else{view('vHome');renderHome()}
 }
