@@ -842,7 +842,7 @@ async function ensureDeck(){
  if(PRIV&&PRIV.raceId===G.raceId)return;
  const s=await pref().get();
  if(s.exists&&s.data().raceId===G.raceId){PRIV=JSON.parse(JSON.stringify(s.data()));return}
- const deck=shuffle([1,1,1,2,2,2,3,3,3,4,4,4,'S','S','S']);
+ const deck=shuffle([0,1,1,1,2,2,2,3,3,3,4,4,4,5,'S','S','S','H']);
  PRIV={raceId:G.raceId,deck,hand:deck.splice(0,7),discard:[],played:[]};
  await savePriv();
 }
@@ -1162,7 +1162,7 @@ const AFK_MS=60000;
 setInterval(()=>{if(G&&(G.status==='choose'||G.status==='reveal')&&SEATS[ME]&&!document.hidden)W(sref(ME),{hb:Date.now()},true)},40000);
 const alive=u=>{const s=SEATS[u];return !!(s&&s.hb&&Date.now()-s.hb<100000)};
 const runnerFor=t=>Object.keys(SEATS).sort((a,b)=>SEATS[a].joined-SEATS[b].joined).find(u=>u!==t&&!SEATS[u].bot&&alive(u));
-const rndCard=()=>[1,2,2,3,3,4][Math.floor(Math.random()*6)];
+const rndCard=()=>[0,1,2,2,3,3,4,5][Math.floor(Math.random()*8)];
 let botBusy=false;
 async function botWatch(){
  if(!G||botBusy||!SEATS[ME])return;
