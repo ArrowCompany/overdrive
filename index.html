@@ -56,6 +56,13 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .pad{padding:16px}
 .note{font-size:13px;color:var(--mute)}
 .card-box{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:12px}
+@media (min-width:900px){
+ body.ingame .app{max-width:none}
+ body.ingame #vGame{flex-direction:row}
+ body.ingame .map{flex:1 1 auto;min-height:0;height:auto}
+ body.ingame .dash{flex:0 0 440px;width:440px;max-height:none;border-top:0;border-left:3px solid var(--me);padding-bottom:12px}
+ .hint{display:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
