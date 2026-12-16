@@ -450,13 +450,13 @@ const M3=(()=>{
  return{render,has:m=>!!M[m]};
 })();
 /* ---------- carros con fotos (una imagen por dirección) ---------- */
-const SPR={sombra:{v:[[0,'r',0],[Math.PI/4,'dr',0],[Math.PI/2,'d',0],[3*Math.PI/4,'dl',0],[Math.PI,'l',0],[-Math.PI,'l',0],[-3*Math.PI/4,'ur',1],[-Math.PI/2,'ur',0],[-Math.PI/4,'ur',0]],
+const SPR={sombra:{cols:['2a9d55','1f6fd1','ffd100','e63946','f2a33a','7b2cbf'],v:[[0,'r',0],[Math.PI/4,'dr',0],[Math.PI/2,'d',0],[3*Math.PI/4,'dl',0],[Math.PI,'l',0],[-Math.PI,'l',0],[-3*Math.PI/4,'ur',1],[-Math.PI/2,'ur',0],[-Math.PI/4,'ur',0]],
  sz:{r:[360,188,52],dr:[360,240,48],d:[360,482,32],dl:[360,245,48],l:[360,188,52],ur:[360,244,48]}}};
 function R3(m,c,head,deg){const S=SPR[m];if(!S)return M3.render(m,c,head,deg);
  const a=Math.atan2(Math.sin(head),Math.cos(head));let best=S.v[0],bd=9;for(const v of S.v){const d=Math.abs(Math.atan2(Math.sin(a-v[0]),Math.cos(a-v[0])));if(d<bd){bd=d;best=v}}
  const[,k,fl]=best,[w,hh,u]=S.sz[k],W=u,H=u*hh/w,cT=Math.cos(deg*Math.PI/180);
- const t=8-H;
- return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/><path d="M-4.5 ${(t-9).toFixed(1)}H4.5L0 ${(t-2).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`}
+ const t=8-H,hx=(c||'').replace('#','').toLowerCase(),own=(S.cols||[]).includes(hx);
+ return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}${own?'-'+hx:''}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/>${own?'':`<path d="M-4.5 ${(t-9).toFixed(1)}H4.5L0 ${(t-2).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`}`}
 const modelOf=u=>{const m=(PL[u]&&PL[u].model)||(typeof SEATS!=='undefined'&&SEATS[u]&&SEATS[u].botModel);return MODELS[m]?m:'f1'};
 const carBody=(m,c,k)=>(MODELS[m]||MODELS.f1)[1](c,k);
 const CARSVG=(c,m)=>`<svg viewBox="-20 -13 40 26" aria-hidden="true">${carBody(m||((typeof ME!=='undefined'&&PL[ME]&&PL[ME].model)||'f1'),c)}</svg>`;
