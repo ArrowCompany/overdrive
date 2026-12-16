@@ -210,7 +210,9 @@ body.ingame #vGame{flex:1;min-height:0}
 .tot{font:20px "Russo One";color:var(--me);margin-left:2px}
 .mb{display:flex;justify-content:space-between;gap:6px;align-items:flex-end}
 .mb button{pointer-events:auto;background:#000c;min-height:34px;padding:0 10px;font-size:12px}
-.lap{background:#000c;border-radius:10px;padding:3px 9px;font:700 12px Barlow}
+.lap{background:#000c;border-radius:10px;padding:4px 9px;font:700 12px Barlow;white-space:nowrap;pointer-events:none}
+.toprow{display:flex;align-items:center;gap:6px}
+.lap:empty{display:none}
 .dash{flex:1;display:flex;flex-direction:column;gap:5px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% 120%,var(--meDeep) 0,#141615 65%);border-top:3px solid var(--me);position:relative;overflow-y:auto;min-height:0;flex:0 0 auto;max-height:62%}
 .phase{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .afk{font:700 12px Barlow;color:var(--mute)}.afk.warn{color:var(--red)}
@@ -286,7 +288,7 @@ body.ingame #vGame{flex:1;min-height:0}
     </div>
     <svg class="ov3d" id="ov3d"></svg>
     <div class="mapui">
-      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><button id="burger" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><span class="toprow"><span class="lap" id="lap"></span><button id="burger" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>
           <span class="dd" id="dd" hidden>
             <button id="homeBtn">Menú principal</button>
             <button id="zoom">Ver todo</button>
@@ -300,7 +302,7 @@ body.ingame #vGame{flex:1;min-height:0}
             <button id="voiceMute" hidden>Silenciar mi micrófono</button>
             <button id="voiceLeave" hidden>Desactivar chat de voz</button>
           </span></span></div>
-      <div class="mb"><span class="lap" id="lap"></span><button id="skipBtn" hidden>Saltar turno</button></div>
+      <div class="mb"><button id="skipBtn" hidden>Saltar turno</button></div>
     </div>
     <div class="hint">Toca el mapa para ver el menú</div>
   </div>
