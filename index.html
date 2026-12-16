@@ -96,7 +96,7 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .ckD .ckst em{color:#8a96a3}.ckD .ckst.on em{color:#fff}
 .ckD .ckz,.ckD .cklev,.ckD .cktable{background:#0a0c0e;border:1px solid #2c3238;box-shadow:inset 0 2px 6px #000}
 .ckD .ck h4{color:#9fb0c0}
-.ckD .ckwheel{position:absolute;left:50%;bottom:-170px;width:340px;height:340px;margin-left:-170px;border-radius:50%;border:24px solid #0a0b0d;box-shadow:inset 0 0 0 3px #2a2f35,0 0 0 3px #2a2f35;pointer-events:none;z-index:0;display:block}
+.ckD .ckwheel{position:absolute;left:50%;bottom:0;width:340px;height:150px;margin-left:-170px;border-radius:170px 170px 0 0;border:24px solid #0a0b0d;border-bottom:0;box-shadow:inset 0 0 0 3px #2a2f35,0 0 0 3px #2a2f35;pointer-events:none;z-index:0;display:block}
 .ckwheel{display:none}
 .dash.ckD .cards,.dash.ckD .msg,.dash.ckD .acts,.dash.ckD .phase,.dash.ckD .reveal{position:relative;z-index:1}
 /* Rally */
@@ -116,10 +116,33 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .dash.ckE .phase b{color:#0d3a1f}.dash.ckE .phase small,.dash.ckE .afk{color:#2b3238}.dash.ckE .msg{color:#13202a;font-weight:700}
 .ckcage{display:none}.dash.ckE .ckcage{display:block}
 .ckE .ckg,.ckE .ckwind{display:none}.ckE .ckhood{margin:0}
+/* cabina compacta: que todo entre sin deslizar */
+body.ingame #map{min-height:170px}
+.dash.ckD,.dash.ckE{max-height:none;gap:4px;padding-top:4px}
+.ckD .ckwind{display:none}
+.ckD .ckhood{margin-top:0;gap:3px}
+.ckD .ckg{width:54px;height:54px;border-width:2px}
+.ckD .ckg b{font-size:18px}.ckD .ckg small{bottom:5px;font-size:6px}.ckD .ckg .nd{height:20px;top:6px}
+.ckD .cksteps{flex-wrap:nowrap;gap:1px}
+.ckD .ckst{flex:1 1 0}
+.ckD .ckst .si{width:20px;height:20px;border-radius:5px}.ckD .ckst .si svg{width:12px;height:12px}
+.ck .ckst em{font-size:7.5px}
+.ckE .ckst .si{height:26px}
+.ckmid{grid-template-columns:.75fr 1.3fr .75fr 64px}
+.ckz{min-height:0;padding:3px 2px}
+.ckdeck{width:26px;height:38px;border-width:2px;box-shadow:2px 2px 0 #0008,4px 4px 0 #0005}
+.ckheat{width:62px;height:40px}.ckheat i{width:24px;height:36px;font-size:9px}
+.ckrules{font-size:7.5px}
+.cklev{padding:2px}.cklev svg{width:54px;height:92px}.cklev small{display:none}
+.cktable{min-height:0;padding:3px 8px}.cktable .slots{min-height:30px}
+.ckvel b{font-size:17px}
+.dash.ckD .cards,.dash.ckE .cards{padding-top:2px}
+.ck h4{font-size:10px}
+.ckz small{font-size:11px}
 @media (min-width:900px){
  body.ingame .app{max-width:none}
  body.ingame #vGame{flex-direction:row}
- body.ingame .map{flex:1 1 auto;min-height:0;height:auto}
+ body.ingame .map{flex:1 1 auto;min-height:170px;height:auto}
  body.ingame .dash{flex:0 0 440px;width:440px;max-height:none;border-top:0;border-left:3px solid var(--me);padding-bottom:12px}
  .hint{display:none}
 }
