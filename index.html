@@ -250,7 +250,7 @@ tr.mine td{background:color-mix(in srgb,var(--me) 14%,transparent)}
 
 <!-- juego -->
 <style>
-body.ingame .app{height:100dvh;overflow:hidden}
+body.ingame .app{height:var(--appH,100dvh);overflow:hidden}
 body.ingame #vGame{flex:1;min-height:0}
 .map{position:relative;flex:1 1 auto;height:auto;min-height:230px;overflow:hidden;background:#0b0c0e;touch-action:none;cursor:grab}
 .inner.drag{transition:none}
@@ -1261,6 +1261,9 @@ $('ckLev').onclick=e=>{const g=e.target.closest('.gpos');if(!g)return;const b=$(
 let dashV=(()=>{try{return localStorage.getItem('race-dash')||'D'}catch(e){return 'D'}})();
 function applyDash(){const d=$('dash');d.classList.toggle('ckD',dashV==='D');d.classList.toggle('ckE',dashV==='E');$('dashes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dash===dashV));try{renderBoard()}catch(_){}}
 $('dashes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dashV=b.dataset.dash;try{localStorage.setItem('race-dash',dashV)}catch(_){}applyDash();closeDD()};
+/* alto real de la pantalla (en iPhone como app, 100dvh queda corto) */
+function setAppH(){const hgt=Math.max(window.innerHeight,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--appH',hgt+'px')}
+setAppH();addEventListener('resize',setAppH);addEventListener('orientationchange',()=>setTimeout(setAppH,300));
 let raf3=0,last3='';
 function tick3d(){if(camV==='top'){raf3=0;last3='';$('ov3d').innerHTML='';return}
  raf3=requestAnimationFrame(tick3d);if(!map.offsetParent)return;
