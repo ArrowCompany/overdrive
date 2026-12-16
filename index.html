@@ -455,7 +455,8 @@ const SPR={sombra:{v:[[0,'r',0],[Math.PI/4,'dr',0],[Math.PI/2,'d',0],[3*Math.PI/
 function R3(m,c,head,deg){const S=SPR[m];if(!S)return M3.render(m,c,head,deg);
  const a=Math.atan2(Math.sin(head),Math.cos(head));let best=S.v[0],bd=9;for(const v of S.v){const d=Math.abs(Math.atan2(Math.sin(a-v[0]),Math.cos(a-v[0])));if(d<bd){bd=d;best=v}}
  const[,k,fl]=best,[w,hh,u]=S.sz[k],W=u,H=u*hh/w,cT=Math.cos(deg*Math.PI/180);
- return `<ellipse cx="0" cy="3" rx="20" ry="${(20*cT).toFixed(1)}" fill="${c}" opacity=".9" stroke="#000" stroke-opacity=".4" stroke-width="1"/><image href="cars/${m}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${(8-H).toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/>`}
+ const t=8-H;
+ return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/><path d="M-4.5 ${(t-9).toFixed(1)}H4.5L0 ${(t-2).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`}
 const modelOf=u=>{const m=(PL[u]&&PL[u].model)||(typeof SEATS!=='undefined'&&SEATS[u]&&SEATS[u].botModel);return MODELS[m]?m:'f1'};
 const carBody=(m,c,k)=>(MODELS[m]||MODELS.f1)[1](c,k);
 const CARSVG=(c,m)=>`<svg viewBox="-20 -13 40 26" aria-hidden="true">${carBody(m||((typeof ME!=='undefined'&&PL[ME]&&PL[ME].model)||'f1'),c)}</svg>`;
