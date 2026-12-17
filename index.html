@@ -139,6 +139,10 @@ body.ingame #map{min-height:170px}
 .dash.ckD .cards,.dash.ckE .cards{padding-top:2px}
 .ck h4{font-size:10px}
 .ckz small{font-size:11px}
+.cklev>h4,.cklev>#ckLev,.cklev>small{display:none}
+.cklev{padding:0;background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
+.cklev .lever{height:auto;box-sizing:border-box;justify-content:center}
+.cklev{overflow:visible;min-height:0}
 /* Deportivo igual de bajo que Rally */
 .ckD .ckg{width:44px;height:44px}
 .ckD .ckg b{font-size:15px}.ckD .ckg small{display:none}.ckD .ckg .nd{height:16px;top:5px}
@@ -1259,7 +1263,9 @@ function ckRender(s,choose,heat){const d=$('dash');if(!d||!(d.classList.contains
  $('ckDeck').textContent=PRIV.deck.length;$('ckDisc').textContent=PRIV.discard.length;$('ckSlots').innerHTML=$('slots').innerHTML;ckLever(gear,s,choose);ckSteps()}
 $('ckLev').onclick=e=>{const g=e.target.closest('.gpos');if(!g)return;const b=$('nums').querySelector(`button[data-g="${g.dataset.g}"]`);b&&b.click()};
 let dashV=(()=>{try{return localStorage.getItem('race-dash')||'D'}catch(e){return 'D'}})();
-function applyDash(){const d=$('dash');d.classList.toggle('ckD',dashV==='D');d.classList.toggle('ckE',dashV==='E');$('dashes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dash===dashV));try{renderBoard()}catch(_){}}
+const LEV0=document.querySelector('.row .lever'),ROW0=LEV0.parentNode;
+function applyDash(){const d=$('dash');d.classList.toggle('ckD',dashV==='D');d.classList.toggle('ckE',dashV==='E');
+ const box=document.querySelector('.cklev');if(dashV==='C'){if(LEV0.parentNode!==ROW0)ROW0.appendChild(LEV0)}else if(LEV0.parentNode!==box)box.appendChild(LEV0);$('dashes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dash===dashV));try{renderBoard()}catch(_){}}
 $('dashes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dashV=b.dataset.dash;try{localStorage.setItem('race-dash',dashV)}catch(_){}applyDash();closeDD()};
 /* alto real de la pantalla (en iPhone como app, 100dvh queda corto) */
 function setAppH(){const hgt=Math.max(window.innerHeight,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--appH',hgt+'px')}
