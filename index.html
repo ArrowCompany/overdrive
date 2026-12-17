@@ -143,6 +143,11 @@ body.ingame #map{min-height:170px}
 .cklev{padding:0;background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
 .cklev .lever{height:auto;box-sizing:border-box;justify-content:center}
 .cklev{overflow:visible;min-height:0}
+.micb{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;padding:0;background:#000c;border:2px solid #e63946;color:#e63946;flex:none}
+.micb.on{border-color:#2a9d55;color:#fff;background:#2a9d55;box-shadow:0 0 10px #2a9d55aa}
+.micb svg{width:22px;height:22px}
+.ckhn{font:16px 'Russo One';color:#ff8a3a}.ckhn.low{color:#ff3b3b;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
 /* Deportivo igual de bajo que Rally */
 .ckD .ckg{width:44px;height:44px}
 .ckD .ckg b{font-size:15px}.ckD .ckg small{display:none}.ckD .ckg .nd{height:16px;top:5px}
@@ -388,7 +393,7 @@ body.ingame #vGame{flex:1;min-height:0}
     </div>
     <svg class="ov3d" id="ov3d"></svg>
     <div class="mapui">
-      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><span class="toprow"><span class="lap" id="lap"></span><button id="burger" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>
+      <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><span class="toprow"><span class="lap" id="lap"></span><button class="micb off" id="micBtn" aria-label="Micrófono" title="Chat de voz"></button><button id="burger" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>
           <span class="dd" id="dd" hidden>
             <button id="homeBtn">Menú principal</button>
             <button id="zoom">Ver todo</button>
@@ -418,7 +423,7 @@ body.ingame #vGame{flex:1;min-height:0}
       <div class="ckhood"><div class="ckg v"><div class="nd" id="ckNV"></div><b id="ckV">0</b><small>VELOCIDAD</small></div><div class="cksteps" id="ckSteps"></div><div class="ckg h"><div class="nd" id="ckNH"></div><b id="ckH">6</b><small>CALOR</small></div></div>
       <div class="ckmid">
         <div class="ckz"><h4>Mazo</h4><div class="ckdeck"></div><small id="ckDeck">0</small></div>
-        <div class="ckz"><h4>Motor</h4><div class="ckheat" id="ckHeat"></div><div class="ckrules">1→3 · 2→4 = 1🔥<br>marcha 1·2 = enfriar</div></div>
+        <div class="ckz"><h4>Motor · <span class="ckhn" id="ckHeatN">6</span> 🔥</h4><div class="ckheat" id="ckHeat"></div><div class="ckrules">1→3 · 2→4 = 1🔥<br>marcha 1·2 = enfriar</div></div>
         <div class="ckz"><h4>Descarte</h4><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 7h14l-1.5 14h-11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 7h18M9 4h6" stroke="currentColor" stroke-width="1.6"/></svg><small id="ckDisc">0</small></div>
         <div class="cklev"><h4>MARCHA</h4><div id="ckLev"></div><small style="font-size:8.5px;opacity:.8">toca 1·2·3·4</small></div>
       </div>
@@ -429,7 +434,7 @@ body.ingame #vGame{flex:1;min-height:0}
         <h3>Mis cartas en la mesa · vel. <span id="spd">0</span></h3>
         <div class="slots" id="slots"></div>
         <div class="under">
-          <div><h3>Motor · calor</h3><div class="heat" id="heat"></div></div>
+          <div><h3>Motor · calor <span class="ckhn" id="heatN">6</span></h3><div class="heat" id="heat"></div></div>
           <div class="piles"><div><b id="deckN">0</b>Mazo</div><div><b id="discN">0</b>Descarte</div></div>
         </div>
       </div>
@@ -627,7 +632,7 @@ const Music=(()=>{
   if(i===0&&bar%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f(root+12),t);o.frequency.exponentialRampToValueAtTime(f(root+36),t+S*16);env(g,t,S*8,.03,S*8);o.connect(g).connect(master);o.start(t);o.stop(t+S*16)} // barrido de motor
  }
  function tick(){while(nextT<ctx.currentTime+.12){play(nextT,step);step++;nextT+=S}}
- function start(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
+ function start(){try{if(navigator.audioSession)navigator.audioSession.type=(typeof Voice!=='undefined'&&Voice.on)?'play-and-record':'playback'}catch(_){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();if(timer)return;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);on=true}
  function stop(){if(timer){clearInterval(timer);timer=null}if(ctx)ctx.suspend();on=false}
  function unlock(){if(!ctx)init();if(ctx.state!=='running')ctx.resume();try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(_){}}
  function ensure(){if(!ctx)init();if(ctx.state==='suspended'&&on)ctx.resume();return ctx&&ctx.state==='running'}
@@ -977,7 +982,7 @@ function renderBoard(){
   return c==='S'?'<div class="slot st">?</div>':c==='H'?'<div class="slot ht">0</div>':`<div class="slot full" style="--cc:${me().color};--ci:${ink(me().color)}">${c}</div>`}).join('');
  $('spd').textContent=ctx?ctx.speed:played.reduce((a,c)=>a+(typeof c==='number'?c:0),0)+(played.includes('S')?'+?':'');
  const heat=s.heat-(choose?payCost:0);
- $('heat').innerHTML=Array.from({length:Math.max(6,s.heat)},(_,k)=>`<b class="${k<heat?'':k<s.heat?'pay':'off'}"></b>`).join('');
+ $('heatN').textContent=s.heat;$('heatN').classList.toggle('low',s.heat<=1);$('heat').innerHTML=Array.from({length:Math.max(6,s.heat)},(_,k)=>`<b class="${k<heat?'':k<s.heat?'pay':'off'}"></b>`).join('');
  $('deckN').textContent=PRIV.deck.length;$('discN').textContent=PRIV.discard.length;
  try{ckRender(s,choose,heat)}catch(e){console.warn(e)}
 }
@@ -1260,7 +1265,7 @@ function ckRender(s,choose,heat){const d=$('dash');if(!d||!(d.classList.contains
  const v=parseInt($('spd').textContent)||0;$('ckV').textContent=$('spd').textContent;$('ckV2').textContent=$('spd').textContent;
  $('ckNV').style.transform=`rotate(${-120+Math.min(v,20)/20*240}deg)`;$('ckH').textContent=heat;$('ckNH').style.transform=`rotate(${-120+Math.min(heat,8)/8*240}deg)`;
  $('ckHeat').innerHTML=Array.from({length:Math.max(1,s.heat)},(_,k)=>`<i class="${k>=heat?'pay':''}" style="left:${k*Math.min(7,40/Math.max(1,s.heat-1))}px;top:${(k%2)*3}px">🔥</i>`).join('')+(s.heat?'':'<small style="position:absolute;left:12px;top:16px;opacity:.7">vacío</small>');
- $('ckDeck').textContent=PRIV.deck.length;$('ckDisc').textContent=PRIV.discard.length;$('ckSlots').innerHTML=$('slots').innerHTML;ckLever(gear,s,choose);ckSteps()}
+ $('ckHeatN').textContent=s.heat;$('ckHeatN').classList.toggle('low',s.heat<=1); $('ckDeck').textContent=PRIV.deck.length;$('ckDisc').textContent=PRIV.discard.length;$('ckSlots').innerHTML=$('slots').innerHTML;ckLever(gear,s,choose);ckSteps()}
 $('ckLev').onclick=e=>{const g=e.target.closest('.gpos');if(!g)return;const b=$('nums').querySelector(`button[data-g="${g.dataset.g}"]`);b&&b.click()};
 let dashV=(()=>{try{return localStorage.getItem('race-dash')||'D'}catch(e){return 'D'}})();
 const LEV0=document.querySelector('.row .lever'),ROW0=LEV0.parentNode;
@@ -1299,7 +1304,11 @@ applyTone();
 let needTap=false;
 const Voice=(()=>{
  let stream=null,on=false,muted=false,vs='';const P={};const handled={};
- const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+ /* STUN + TURN de respaldo (para cuando están en redes distintas) */
+ const TURN_KEY='';  // API key gratis de Open Relay (metered.ca) — si está vacía se usa el TURN público
+ let ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
+ async function loadIce(){if(!TURN_KEY)return;try{const r=await fetch('https://openrelayproject.metered.ca/api/v1/turn/credentials?apiKey='+TURN_KEY);const s=await r.json();if(Array.isArray(s)&&s.length)ICE={iceServers:[{urls:['stun:stun.l.google.com:19302']},...s]}}catch(_){}}
  function audioEl(u){let a=document.getElementById('va-'+u);if(!a){a=document.createElement('audio');a.id='va-'+u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a)}return a}
  function gathered(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
  function makePC(u,peerVs){const pc=new RTCPeerConnection(ICE);stream.getTracks().forEach(t=>pc.addTrack(t,stream));
@@ -1330,28 +1339,33 @@ const Voice=(()=>{
   renderVoice()}
  async function join(){
   if(!SEATS[ME]){toast('Entra a una sala para usar el chat de voz.');return}
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}
+  await loadIce();
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
   catch(e){toast('No se pudo usar el micrófono. Revisa el permiso del micrófono para esta página.');return}
   on=true;muted=false;vs=Math.random().toString(36).slice(2,10);Object.keys(handled).forEach(k=>delete handled[k]);
   try{Music.duck(true)}catch(_){}
   await W(sref(ME),{voice:true,vs},true);sync();renderVoice()}
- async function leave(silent){on=false;Object.keys(P).forEach(close);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ async function leave(silent){on=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}Object.keys(P).forEach(close);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
   try{Music.duck(false)}catch(_){}
   if(!silent&&SEATS[ME])await W(sref(ME),{voice:false},true);renderVoice()}
  function toggleMute(){muted=!muted;if(stream)stream.getAudioTracks().forEach(t=>t.enabled=!muted);renderVoice()}
  const live=()=>Object.values(P).filter(x=>x.pc.connectionState==='connected').length;
- return{join,leave,toggleMute,sync,live,get on(){return on},get muted(){return muted}};
+ const state=u=>P[u]?P[u].pc.connectionState:'';
+ return{join,leave,toggleMute,sync,live,state,get on(){return on},get muted(){return muted}};
 })();
 const MIC_ON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const MIC_OFF='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 3l16 18" stroke="#e63946" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function renderVoice(){
  const inCall=Object.keys(SEATS).filter(u=>SEATS[u].voice&&!SEATS[u].isBot);
- const vi=$('voiceInfo');if(vi)vi.textContent=Voice.on?`En la llamada: ${inCall.map(nameOf).join(', ')||'solo tú'} · ${Voice.live()} conectado${Voice.live()===1?'':'s'}`:(inCall.length?`En la llamada: ${inCall.map(nameOf).join(', ')}`:'Nadie en la llamada todavía');
+ const ST={connected:'✅ se escuchan',connecting:'⏳ conectando…',new:'⏳ conectando…',failed:'❌ no conecta',disconnected:'⚠️ se cortó',closed:'—'};
+ const vi=$('voiceInfo');if(vi)vi.innerHTML=Voice.on?(inCall.filter(u=>u!==ME).map(u=>`${nameOf(u)}: ${ST[Voice.state(u)]||'⏳ esperando…'}`).join('<br>')||'Solo tú en la llamada'):(inCall.length?`En la llamada: ${inCall.map(nameOf).join(', ')}`:'Nadie en la llamada todavía');
  $('voiceJoin').hidden=Voice.on;$('voiceLeave').hidden=!Voice.on;$('voiceMute').hidden=!Voice.on;
  $('voiceMute').textContent=Voice.muted?'Activar mi micrófono':'Silenciar mi micrófono';
+ const mb=$('micBtn');if(mb){const live=Voice.on&&!Voice.muted;mb.classList.toggle('on',live);mb.classList.toggle('off',!live);mb.innerHTML=live?MIC_ON:MIC_OFF;mb.setAttribute('aria-label',live?'Micrófono abierto: toca para silenciar':Voice.on?'Micrófono silenciado: toca para hablar':'Chat de voz apagado: toca para entrar')}
  const bg=$('burger');bg.classList.toggle('incall',Voice.on&&!Voice.muted);bg.classList.toggle('inmute',Voice.on&&Voice.muted);
 }
-$('voiceJoin').onclick=()=>{Voice.join();closeDD()};$('voiceLeave').onclick=()=>{Voice.leave();closeDD()};$('voiceMute').onclick=()=>{Voice.toggleMute()};
+$('voiceJoin').onclick=()=>{Voice.join();closeDD()};$('micBtn').onclick=e=>{e.stopPropagation();if(!Voice.on)Voice.join();else Voice.toggleMute()};$('voiceLeave').onclick=()=>{Voice.leave();closeDD()};$('voiceMute').onclick=()=>{Voice.toggleMute()};
 document.addEventListener('pointerdown',()=>{if(needTap){needTap=false;document.querySelectorAll('audio[id^=va-]').forEach(a=>a.play().catch(()=>{needTap=true}))}},{capture:true});
 
 /* los puntos se calculan del historial: ver stats() */
