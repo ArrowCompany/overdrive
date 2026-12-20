@@ -149,6 +149,12 @@ body.ingame #map{min-height:170px}
 .ckhn{font:16px 'Russo One';color:#ff8a3a}.ckhn.low{color:#ff3b3b;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.35}}
 .dash .msg{color:#fff!important;font-weight:600}
+/* franja fija: el aviso de cartas reveladas y la fase ocupan el mismo alto, así la pantalla no salta */
+.dash .phase,.dash .reveal.on{height:46px;min-height:46px;box-sizing:border-box;margin:0}
+.dash .phase{display:flex;align-items:center;background:#000a;border-radius:10px;padding:4px 10px;border-left:5px solid #555}
+.dash .reveal .mini{height:34px}
+.dash .msg{min-height:31px;box-sizing:border-box}
+.dash .acts{min-height:46px;box-sizing:border-box}
 /* Deportivo igual de bajo que Rally */
 .ckD .ckg{width:44px;height:44px}
 .ckD .ckg b{font-size:15px}.ckD .ckg small{display:none}.ckD .ckg .nd{height:16px;top:5px}
