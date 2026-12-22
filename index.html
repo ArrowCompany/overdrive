@@ -577,8 +577,10 @@ const M3=(()=>{
 })();
 /* ---------- carros con fotos (una imagen por dirección) ---------- */
 const SPR={sombra:{cols:['2a9d55','1f6fd1','ffd100','e63946','f2a33a','7b2cbf'],v:[[0,'r',0],[Math.PI/4,'dr',0],[Math.PI/2,'d',0],[3*Math.PI/4,'dl',0],[Math.PI,'l',0],[-Math.PI,'l',0],[-3*Math.PI/4,'ur',1],[-Math.PI/2,'ur',0],[-Math.PI/4,'ur',0]],
- sz:{r:[360,188,41],dr:[360,240,37],d:[360,482,25],dl:[360,245,37],l:[360,188,41],ur:[360,244,37]}}};
-function R3(m,c,head,deg){const S=SPR[m];if(!S)return M3.render(m,c,head,deg);
+ sz:{r:[360,188,41],dr:[360,240,37],d:[360,482,25],dl:[360,245,37],l:[360,188,41],ur:[360,244,37]}},
+ ovalo:{cols:['2a9d55','ffd100','e63946'],only:1,v:[[0,'r',0],[Math.PI/4,'dr',0],[Math.PI/2,'d',0],[3*Math.PI/4,'dl',0],[Math.PI,'l',0],[-Math.PI,'l',0],[-3*Math.PI/4,'ul',0],[-Math.PI/2,'ul',0],[-Math.PI/4,'ul',1]],
+ sz:{r:[360,140,44],dr:[360,198,40],d:[360,450,24],dl:[360,200,40],l:[360,140,44],ul:[360,174,40]}}};
+function R3(m,c,head,deg){const S=SPR[m];if(!S||(S.only&&!S.cols.includes((c||'').replace('#','').toLowerCase())))return M3.render(m,c,head,deg);
  const a=Math.atan2(Math.sin(head),Math.cos(head));let best=S.v[0],bd=9;for(const v of S.v){const d=Math.abs(Math.atan2(Math.sin(a-v[0]),Math.cos(a-v[0])));if(d<bd){bd=d;best=v}}
  const[,k,fl]=best,[w,hh,u]=S.sz[k],W=u,H=u*hh/w,cT=Math.cos(deg*Math.PI/180);
  const t=10-H,hx=(c||'').replace('#','').toLowerCase(),own=(S.cols||[]).includes(hx);
