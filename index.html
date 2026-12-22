@@ -583,8 +583,9 @@ const SPR={sombra:{cols:['2a9d55','1f6fd1','ffd100','e63946','f2a33a','7b2cbf'],
 function R3(m,c,head,deg){const S=SPR[m];if(!S||(S.only&&!S.cols.includes((c||'').replace('#','').toLowerCase())))return M3.render(m,c,head,deg);
  const a=Math.atan2(Math.sin(head),Math.cos(head));let best=S.v[0],bd=9;for(const v of S.v){const d=Math.abs(Math.atan2(Math.sin(a-v[0]),Math.cos(a-v[0])));if(d<bd){bd=d;best=v}}
  const[,k,fl]=best,[w,hh,u]=S.sz[k],W=u,H=u*hh/w,cT=Math.cos(deg*Math.PI/180);
+ const pj=x=>Math.atan2(Math.sin(x)*cT,Math.cos(x)),rd=Math.atan2(Math.sin(pj(a)-pj(best[0])),Math.cos(pj(a)-pj(best[0]))),rot=Math.max(-24,Math.min(24,rd*180/Math.PI));
  const t=10-H,hx=(c||'').replace('#','').toLowerCase(),own=(S.cols||[]).includes(hx);
- return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}${own?'-'+hx:''}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl?' transform="scale(-1 1)"':''}/>`}
+ return `<ellipse cx="0" cy="5" rx="16" ry="${(7*cT).toFixed(1)}" fill="#000" opacity=".3"/><image href="cars/${m}${own?'-'+hx:''}-${k}.webp" x="${(-W/2).toFixed(1)}" y="${t.toFixed(1)}" width="${W}" height="${H.toFixed(1)}"${fl||Math.abs(rot)>.5?` transform="rotate(${rot.toFixed(1)} 0 ${(10-H/2).toFixed(1)})${fl?' scale(-1 1)':''}"`:''}/>`}
 const modelOf=u=>{const m=(PL[u]&&PL[u].model)||(typeof SEATS!=='undefined'&&SEATS[u]&&SEATS[u].botModel);return MODELS[m]?m:'f1'};
 const carBody=(m,c,k)=>(MODELS[m]||MODELS.f1)[1](c,k);
 const CARSVG=(c,m)=>`<svg viewBox="-20 -13 40 26" aria-hidden="true">${carBody(m||((typeof ME!=='undefined'&&PL[ME]&&PL[ME].model)||'f1'),c)}</svg>`;
