@@ -118,6 +118,9 @@ input{font:600 16px Barlow;background:#0d0f11;color:var(--ink);border:2px solid 
 .ckE .ckg,.ckE .ckwind{display:none}.ckE .ckhood{margin:0}
 /* cabina compacta: que todo entre sin deslizar */
 body.ingame #map{min-height:170px}
+@media (max-width:899px){body.ingame .dash{padding-bottom:calc(4px + env(safe-area-inset-bottom)*.55)}
+ body.ingame .flag{height:calc(4px + env(safe-area-inset-top));background:linear-gradient(#0c0f0e,#0c0f0e) top/100% calc(100% - 4px) no-repeat,linear-gradient(90deg,var(--yel) 0 50%,var(--blu) 50% 75%,var(--red) 75%)}
+ body.ingame .top{padding:2px 10px}body.ingame .top h1{font-size:13px}body.ingame .mbtn{min-height:30px;width:34px}body.ingame .chip{font-size:12px;padding:2px 9px 2px 2px}body.ingame .chip .dot{width:20px;height:20px}}
 .dash.ckD,.dash.ckE{max-height:none;gap:4px;padding-top:4px}
 .ckD .ckwind{display:none}
 .ckD .ckhood{margin-top:0;gap:3px}
@@ -293,6 +296,7 @@ body.ingame #vGame{flex:1;min-height:0}
 .ring{animation:pulse 1.1s infinite}
 @keyframes pulse{50%{opacity:.2}}
 .spin .body{animation:spin .9s ease-in-out}
+.skid .body{filter:drop-shadow(0 0 4px #fffa)}
 @keyframes spin{from{transform:scale(1.08) rotate(0)}to{transform:scale(1.08) rotate(720deg)}}
 .mapui{position:absolute;inset:6px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 .mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
@@ -435,6 +439,8 @@ body.ingame #vGame{flex:1;min-height:0}
             <button id="homeBtn">Menú principal</button>
             <button data-howto>📖 Cómo jugar</button>
             <button id="zoom">Ver todo</button>
+            <small>Sonido</small>
+             <span class="tones" id="snds"><button data-snd="musicBtn">🎵 Música</button><button data-snd="sfxBtn">🔊 Efectos</button></span>
             <small>Tono del mapa</small>
             <span class="tones" id="tones"><button data-tone="original">Original</button><button data-tone="suave">Suave</button><button data-tone="fuerte">Fuerte</button></span>
             <small>Tablero de control</small>
@@ -722,6 +728,8 @@ function sfxBtn(){const b=$('sfxBtn');b.setAttribute('aria-pressed',sfxOn);b.set
  b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 15l4-7h6l3 4h4v3h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3z" fill="currentColor"/>${sfxOn?'':'<path d="M3 4l18 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`}
 $('sfxBtn').onclick=e=>{e.stopPropagation();sfxOn=!sfxOn;try{localStorage.setItem('race-sfx',sfxOn?'on':'off')}catch(_){}sfxBtn();if(sfxOn)SFX.card()};
 sfxBtn();
+function sndSync(){document.querySelectorAll('#snds [data-snd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd==='musicBtn'?!!Music.on:!!sfxOn))}
+$('snds').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;e.stopPropagation();$(b.dataset.snd).click();sndSync()};sndSync();
 
 /* ---------- arranque ---------- */
 let AUTH=null,started=false;
@@ -949,19 +957,33 @@ function drawCars(){
 const carEl=u=>document.querySelector(`#ov .car[data-u="${CSS.escape(u)}"]`);
 function finRank(u){const f=Object.keys(SEATS).filter(x=>SEATS[x].fin).sort((a,b)=>SEATS[a].finRound-SEATS[b].finRound||SEATS[b].p-SEATS[a].p);return f.indexOf(u)}
 function placeCar(u){const el=carEl(u);if(!el)return;const d=DISP[u]||SEATS[u];let x,y,a;
- if(SEATS[u]&&SEATS[u].fin&&!anim[u]){const r=finRank(u);[x,y]=PODIUM[Math.max(0,r)];a=-Math.PI/2}else[x,y,a]=pos(d.p,d.l);
+ if(SEATS[u]&&SEATS[u].fin&&!anim[u]){const r=finRank(u);[x,y]=PODIUM[Math.max(0,r)];a=-Math.PI/2}else{[x,y,a]=pos(d.p,d.l);if(d.rot){a+=d.rot;x+=d.dx||0;y+=d.dy||0}}
  el.dataset.a=a;el.setAttribute('transform',`translate(${x} ${y}) rotate(${a*180/Math.PI})`)}
 async function syncCars(){
  drawCars();
  for(const u of Object.keys(SEATS)){const s=SEATS[u];const d=DISP[u];
-  if(!d){DISP[u]={p:s.p,l:s.l};placeCar(u);continue}
+  if(!d){DISP[u]={p:s.p,l:s.l};SPUN[u]=s.spT;placeCar(u);continue}
   if(anim[u])continue;
+  if(s.st==='trompo'&&s.spT&&s.spT!==SPUN[u]&&s.sp!=null){SPUN[u]=s.spT;anim[u]=1;spinRun(u,d,s);continue}
   if(d.p===s.p&&d.l===s.l){placeCar(u);continue}
   const diff=s.p-d.p;
   if(diff>0&&diff<=30){if(G&&G.status==='reveal'&&!full){camU=u;free=false}anim[u]=1;(async()=>{for(let k=0;k<diff;k++){if(k%2===0||diff<6)SFX.step(k);d.p++;d.l=k===diff-1?s.l:inLane(d.p);placeCar(u);if(camU===u)cam();await sleep(170)}anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()})()}
   else{DISP[u]={p:s.p,l:s.l};placeCar(u)}
  }
 }
+const SPUN={};
+async function spinRun(u,d,s){if(G&&G.status==='reveal'&&!full){camU=u;free=false}
+ const tgt=s.sp,back=s.p;
+ while(d.p<tgt&&tgt-d.p<=30){d.p++;d.l=inLane(d.p);placeCar(u);if(camU===u)cam();await sleep(150)}
+ SFX.spin();const el=carEl(u);el&&el.classList.add('skid');
+ const from=d.p,steps=Math.max(0,Math.min(30,from-back)),T=Math.max(1400,steps*260),turns=Math.max(2,Math.round(steps/2)),t0=performance.now();
+ const P=[];for(let k=0;k<=steps;k++)P.push(pos(from-k,k===steps?s.l:inLane(from-k)));
+ await new Promise(ok=>{const f=now=>{const t=Math.min(1,(now-t0)/T),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+   const q=e*steps,i=Math.min(steps,Math.floor(q)),fr=q-i,A=P[i],B=P[Math.min(steps,i+1)];
+   d.p=from-i;d.l=i===steps?s.l:inLane(d.p);d.rot=-e*Math.PI*2*turns;d.dx=(B[0]-A[0])*fr;d.dy=(B[1]-A[1])*fr;
+   placeCar(u);if(camU===u)cam();t<1?requestAnimationFrame(f):ok()};requestAnimationFrame(f)});
+ d.rot=0;d.dx=d.dy=0;d.p=back;d.l=s.l;el&&el.classList.remove('skid');placeCar(u);await sleep(200);
+ anim[u]=0;DISP[u]={p:SEATS[u].p,l:SEATS[u].l};placeCar(u);syncCars()}
 async function spinFx(u){SFX.spin();const el=carEl(u);if(!el)return;el.classList.add('spin');await sleep(900);el.classList.remove('spin')}
 const map=$('map'),inner=$('inner');let full=false,camU=null,free=false,V={tx:0,ty:0,sc:.6};
 function tiltK(){const m=map.classList;return m.contains('cam55')?.62:m.contains('cam30')?.86:1}
@@ -1043,7 +1065,7 @@ let lastMsg='',lastRevealKey='',lastActive=null,lastRoundSnd=0,wonPlayed='';
 function soundsFromState(){
  const m=G.msg||'';
  if(m!==lastMsg){const prev=lastMsg;lastMsg=m;if(prev){
-  if(/impulso/i.test(m))SFX.boost();else if(/rebufo/i.test(m))SFX.slip();else if(/TROMPO/.test(m)){if(!(G.ctx&&G.ctx.uid===ME))SFX.spin()}else if(/paga \d+ de calor/.test(m))SFX.heat();else if(/adrenalina/i.test(m))SFX.boost()}}
+  if(/impulso/i.test(m))SFX.boost();else if(/rebufo/i.test(m))SFX.slip();else if(/TROMPO/.test(m)){}else if(/paga \d+ de calor/.test(m))SFX.heat();else if(/adrenalina/i.test(m))SFX.boost()}}
  const rk=G.ctx&&G.ctx.cards?G.ctx.uid+':'+G.round:'';if(rk&&rk!==lastRevealKey){lastRevealKey=rk;SFX.flip()}
  if(G.status==='reveal'&&G.active!==lastActive){lastActive=G.active;free=false;full=false;camU=G.active;cam();if(G.active===ME)SFX.turn()}
  if(G.status==='choose'&&G.round!==lastRoundSnd){lastRoundSnd=G.round;SFX.round()}
@@ -1194,9 +1216,9 @@ async function runTurn(){
     $('msg').textContent=`${nm}: límite ${lim}, ibas a ${CTX.speed}. Pagas ${over} de calor.`;await setCtx({},`${nameOf(ME)} paga ${over} de calor en ${nm}.`);await sleep(1100);continue}
    const nS=CTX.gear<=2?1:2;for(let k=0;k<heat;k++)PRIV.discard.push('H');for(let k=0;k<nS;k++)PRIV.hand.push('S');
    $('msg').textContent=`¡TROMPO en ${nm}! Necesitabas ${over} de calor y tenías ${heat}. Pagas todo, vuelves antes de la curva, bajas a 1ª y recibes ${nS} de estrés.`;
-   await setCtx({},`¡TROMPO de ${nameOf(ME)} en ${nm}!`);await spinFx(ME);
+   await setCtx({},`¡TROMPO de ${nameOf(ME)} en ${nm}!`);
    let b=abs-1;while(occAt(b,ME).length>=2)b--;const l=laneAt(b,ME);
-   await savePriv();await W(sref(ME),{p:b,l,heat:0,gear:1,st:'trompo'},true);await sleep(1600);break}
+   const sp=seat().p;await savePriv();await W(sref(ME),{p:b,l,heat:0,gear:1,st:'trompo',sp,spT:Date.now()},true);await sleep(1900+Math.min(30,Math.max(0,sp-b))*260);break}
   CTX.step=6;await setCtx({});
  }
  // 6 descartar
@@ -1282,9 +1304,9 @@ async function botTurn(u,count){
  for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>start&&abs<=preSlip)cr.push([abs,lim,nm])}
  cr.sort((a,b)=>a[0]-b[0]);
  for(const[abs,lim,nm]of cr){const over=speed-lim;if(over<=0)continue;if(heat>=over){heat-=over;note=` Paga ${over} de calor en ${nm}.`;continue}
-  heat=0;gear=1;spun=true;note=` ¡TROMPO en ${nm}!`;[np,l]=land(abs-1);break}
+  heat=0;gear=1;spun=np;note=` ¡TROMPO en ${nm}!`;[np,l]=land(abs-1);break}
  const fin=np>=G.laps*N,afk=(s.afk||0)+(count?1:0);
- await W(sref(u),{p:np,l,heat,gear,st:fin?'meta':spun?'trompo':'bot',fin,finRound:fin?G.round:null,afk,bot:afk>=1},true);
+ await W(sref(u),{p:np,l,heat,gear,st:fin?'meta':spun!==false?'trompo':'bot',fin,finRound:fin?G.round:null,afk,bot:afk>=1,...(spun!==false?{sp:spun,spT:Date.now()}:{})},true);
  if(fin)await W(gref(),{endRound:G.round},true);
  await W(gref(),{msg:`Bot por ${nameOf(u)} avanza ${speed}.${note}`},true);
  await sleep(Math.min(30,Math.abs(np-start))*175+700);
