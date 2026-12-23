@@ -379,6 +379,36 @@ body.ingame #vGame{flex:1;min-height:0}
 .acts{display:flex;gap:6px;margin-top:4px}
 .acts button{min-height:42px;flex:1;padding:0 8px;font-size:14px}
 .acts button.go{flex:1.6}
+/* ---------- cómo jugar ---------- */
+.howto{position:fixed;inset:0;z-index:60;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
+.howto.on{display:flex}
+.howto .hbox{width:min(440px,100%);max-height:calc(var(--appH,100vh) - 28px);display:flex;flex-direction:column;background:#171a1d;border:2px solid var(--me);border-radius:18px;overflow:hidden}
+.howto .hhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+.howto .hhead b{font:800 18px Barlow,system-ui;letter-spacing:.5px}
+.howto .hhead button{width:38px;min-height:38px;padding:0;border-radius:10px;font-size:20px}
+.howto .htrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1}
+.howto .htrack::-webkit-scrollbar{display:none}
+.howto .hs{flex:0 0 100%;scroll-snap-align:center;padding:4px 18px 10px;box-sizing:border-box;overflow-y:auto}
+.howto .hart{height:150px;display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 40%,#2c3238,#121416);border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden}
+.howto .hs h3{margin:0 0 6px;font:800 21px Barlow,system-ui;color:var(--me)}
+.howto .hs p{margin:0 0 8px;line-height:1.42;font-size:15px;color:#e6e8ea}
+.howto .hs p b{color:#fff}
+.howto .hs .tip{background:#ffffff10;border-left:4px solid var(--me);padding:7px 10px;border-radius:8px;font-size:14px}
+.howto .hfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 14px}
+.howto .hdots{display:flex;gap:6px}
+.howto .hdots i{width:8px;height:8px;border-radius:50%;background:#555;transition:.2s}
+.howto .hdots i.on{background:var(--me);width:20px;border-radius:5px}
+.howto .hfoot button{min-height:42px;padding:0 16px}
+.howto .hart .card{transform:scale(.9);pointer-events:none}
+.howto .hart .plus{font:800 26px Barlow;color:#fff}
+.howto .hart .eq{font:800 26px Barlow;color:var(--me)}
+.howto .gbox{display:grid;grid-template-columns:repeat(4,40px);gap:8px}
+.howto .gbox span{height:48px;border-radius:10px;background:#2a2f34;border:2px solid #444;display:grid;place-items:center;font:800 22px Barlow;color:#888}
+.howto .gbox span.on{background:var(--me);border-color:#fff;color:var(--meInk,#111)}
+.howto .hcar{width:70px;height:46px}
+.howto .hcar svg{width:100%;height:100%}
+#howBtnHome{width:100%;margin-top:8px}
+.rcol{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}.rcol button{min-height:38px;padding:0;border-radius:10px;border:2px solid #0000;font-weight:800}.rcol button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--me)}.rcol button:disabled{opacity:.28}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:8}
 .modal.on{display:flex}
 .modal div{background:#1d1d1d;border:2px solid var(--me);border-radius:14px;padding:16px;text-align:center}
@@ -403,6 +433,7 @@ body.ingame #vGame{flex:1;min-height:0}
       <div class="mtop"><div class="pos" id="pos"></div><span class="mbtns"><span class="toprow"><span class="lap" id="lap"></span><button class="micb off" id="micBtn" aria-label="Micrófono" title="Chat de voz"></button><button id="burger" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>
           <span class="dd" id="dd" hidden>
             <button id="homeBtn">Menú principal</button>
+            <button data-howto>📖 Cómo jugar</button>
             <button id="zoom">Ver todo</button>
             <small>Tono del mapa</small>
             <span class="tones" id="tones"><button data-tone="original">Original</button><button data-tone="suave">Suave</button><button data-tone="fuerte">Fuerte</button></span>
@@ -456,6 +487,13 @@ body.ingame #vGame{flex:1;min-height:0}
   </div>
   <div class="podium" id="podium"></div>
 </section>
+</div>
+<div class="howto" id="howto" role="dialog" aria-modal="true" aria-label="Cómo jugar">
+ <div class="hbox">
+  <div class="hhead"><b>CÓMO JUGAR</b><button id="howX" aria-label="Cerrar">✕</button></div>
+  <div class="htrack" id="howTrack"></div>
+  <div class="hfoot"><button id="howPrev">Anterior</button><span class="hdots" id="howDots"></span><button class="go" id="howNext">Siguiente</button></div>
+ </div>
 </div>
 <div class="modal" id="modal"><div><p id="mq"></p><button id="mNo">Cancelar</button><button class="go" id="mYes">Sí</button></div></div>
 
@@ -604,7 +642,7 @@ const view=v=>{document.querySelectorAll('.view').forEach(e=>e.classList.toggle(
 const me=()=>PL[ME];
 const seat=()=>SEATS[ME];
 const nameOf=u=>(PL[u]&&PL[u].name)||(SEATS[u]&&SEATS[u].botName)||'Piloto';
-const colOf=u=>(PL[u]&&PL[u].color)||(SEATS[u]&&SEATS[u].botColor)||'#888';
+const colOf=u=>(SEATS[u]&&SEATS[u].color)||(PL[u]&&PL[u].color)||(SEATS[u]&&SEATS[u].botColor)||'#888';
 const gref=()=>db.doc('games/actual');
 const sref=u=>db.doc('games/actual/seats/'+u);
 const pref=()=>db.doc('private/'+ME);
@@ -722,7 +760,7 @@ function route(){if(routed)return;routed=true;
 }
 function onData(){
  if(!routed)return;
- if(me()){theme(me().color);renderChip()}
+ if(me()){theme($('vGame').classList.contains('on')&&SEATS[ME]?colOf(ME):me().color);renderChip()}
  if($('vReg').classList.contains('on')){buildReg();if(mode==='edit')return;if(me()){theme(me().color);renderChip();view('vHome');renderHome()}return}
  renderHome();renderTable();
  if($('vGame').classList.contains('on'))gameTick();
@@ -745,7 +783,7 @@ function setMode(m){mode=m;if(m==='edit'){setEditMode();return}const reg=m==='re
  $('regMsg').textContent='';buildReg()}
 function showProfileStep(){view('vReg');setMode('prof')}
 function setEditMode(){
- $('authT').textContent='Editar mi piloto';$('authP').textContent='Cambia tu nombre, tu color o tu carro. Los colores que ya usan otros pilotos aparecen bloqueados.';
+ $('authT').textContent='Editar mi piloto';$('authP').textContent='Cambia tu nombre, tu color favorito o tu carro. Si en una carrera otro piloto ya tiene tu color, eliges otro en la sala de espera.';
  $('regExtra').hidden=false;$('credBox').hidden=true;$('authBtn').textContent='Guardar cambios';
  $('authSwap').hidden=false;$('authSwap').textContent='Cancelar';$('authForgot').hidden=true;$('regMsg').textContent='';buildReg()}
 function openEdit(){const p=me();if(!p)return;$('regName').value=p.name||'';regColor=p.color;regModel=MODELS[p.model]?p.model:'f1';theme(p.color);view('vReg');setMode('edit')}
@@ -755,18 +793,13 @@ async function saveEdit(){
  if(!regColor){$('regMsg').textContent='Elige tu color.';return}
  const old=p.color;
  if(regColor!==old){
-  if(Object.entries(PL).some(([u,x])=>u!==ME&&x.color===regColor)){$('regMsg').textContent='Ese color ya es de otro piloto. Elige otro.';regColor=null;buildReg();return}
-  try{await db.doc('colors/'+regColor.slice(1)).set({uid:ME,name})}catch(e){let mine=false;try{const c=await db.doc('colors/'+regColor.slice(1)).get();mine=c.exists&&c.data().uid===ME}catch(_){}
-   if(!mine){$('regMsg').textContent='Ese color estuvo reservado por otro piloto. Elige otro.';regColor=null;buildReg();return}}
  }
  await db.doc('players/'+ME).update({name,color:regColor,model:regModel});
- if(regColor!==old){try{await db.doc('colors/'+old.slice(1)).delete()}catch(_){}}
  theme(regColor);view('vHome');renderHome();renderChip();renderTable();renderHist()}
 let regModel='f1';
 function buildModels(){const c=regColor||'#8a8f98';$('regModels').innerHTML=Object.entries(MODELS).map(([k,[n]])=>`<button type="button" data-m="${k}" aria-pressed="${k===regModel}"><svg viewBox="-26 -30 52 45" aria-hidden="true">${R3(k,c,0.55,55)}</svg>${n}</button>`).join('')}
 function buildReg(){buildModels();
- const taken={};Object.entries(PL).forEach(([u,p])=>{if(u!==ME)taken[p.color]=p.name});
- if(regColor&&taken[regColor])regColor=null;
+ const taken={};
  $('regColors').innerHTML=Object.entries(COLORS).map(([c,[n,ik]])=>`<button data-c="${c}" style="background:${c};color:${ik}" aria-pressed="${c===regColor}" ${taken[c]?'disabled':''}>${n}${taken[c]?`<small>de ${esc(taken[c])}</small>`:''}</button>`).join('');
 }
 $('regColors').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;regColor=b.dataset.c;theme(regColor);buildReg()};
@@ -779,8 +812,6 @@ async function saveProfile(){
  const name=$('regName').value.trim().slice(0,14);
  if(!name){$('regMsg').textContent='Escribe tu nombre de piloto.';return false}
  if(!regColor){$('regMsg').textContent='Elige tu color.';return false}
- try{await db.doc('colors/'+regColor.slice(1)).set({uid:ME,name})}catch(e){let mine=false;try{const c=await db.doc('colors/'+regColor.slice(1)).get();mine=c.exists&&c.data().uid===ME}catch(_){}
-  if(!mine){$('regMsg').textContent='Ese color ya es de otro piloto. Elige otro.';regColor=null;buildReg();return false}}
  await db.doc('players/'+ME).set({name,color:regColor,model:regModel,created:Date.now()});return true}
 $('authBtn').onclick=async()=>{
  const b=$('authBtn');b.disabled=true;$('regMsg').textContent='Un momento…';
@@ -801,6 +832,7 @@ let want=0,laps=2;
 ['Race','Table','Hist'].forEach(t=>$('tb'+t).onclick=()=>{['Race','Table','Hist'].forEach(x=>{$('tb'+x).setAttribute('aria-pressed',x===t);$('tab'+x).classList.toggle('on',x===t)})});
 function renderHome(){
  if(!$('vHome').classList.contains('on'))return;
+ if(me())theme(me().color);
  const box=$('tabRace');const st=G&&G.status;
  if(!G||st==='done'||st==='cancelled'){
   const nPl=Object.keys(PL).length;if(!want)want=Math.min(6,Math.max(2,nPl));
@@ -811,6 +843,7 @@ function renderHome(){
   <div class="seg" id="segLaps">${[1,2,3].map(n=>`<button data-n="${n}" aria-pressed="${n===laps}">${n}</button>`).join('')}</div>
   <button class="go" id="mkRoom" style="width:100%">Crear sala y entrar</button>
   <button id="botRace" style="width:100%;margin-top:8px">Jugar ya contra 2 bots</button>
+  <button id="howBtnHome" data-howto>📖 Cómo jugar</button>
   <p class="note" style="margin:6px 0 0">Si no hay nadie más, corres contra 2 bots al instante. Las carreras con bots no suman puntos para los bots en el ranking.</p></div>
   ${st==='done'?lastResult():''}`;
   $('segWant').onclick=e=>{const b=e.target.closest('button');if(b){want=+b.dataset.n;renderHome()}};
@@ -822,11 +855,13 @@ function renderHome(){
   box.innerHTML=`<div class="card-box"><h2 style="font-size:22px">Sala de espera</h2>
   <p class="note" style="margin:4px 0 0">Anfitrión: <b>${esc(nameOf(G.host))}</b> · ${G.want} pilotos · ${G.laps} vuelta${G.laps>1?'s':''}</p>
   <div class="seats">${Array.from({length:G.want},(_,k)=>{const u=seated[k];return u?`<div class="seat"><span class="dot" style="background:${colOf(u)};color:${ink(colOf(u))}">${k+1}</span><b>${esc(nameOf(u))}${u===ME?' (tú)':''}</b>${SEATS[u].isBot&&isHost?`<button class="rmBot" data-u="${esc(u)}" style="min-height:34px;padding:0 10px;font-size:12px">Quitar</button>`:`<span class="note">${SEATS[u].isBot?'bot':'listo'}</span>`}</div>`:`<div class="seat empty"><span class="dot" style="background:#333;color:#999">${k+1}</span><b>Esperando piloto…</b></div>`}).join('')}</div>
+  ${inside?`<p class="note" style="margin:10px 0 4px"><b>Tu color en esta carrera</b> · los que usan otros pilotos de la sala están bloqueados</p><div class="rcol" id="raceCols">${Object.entries(COLORS).map(([c,[n,ik]])=>{const by=seated.find(u=>u!==ME&&colOf(u)===c);return `<button data-c="${c}" style="background:${c};color:${ik}" aria-pressed="${colOf(ME)===c}" ${by?'disabled':''} title="${n}">${by?'✕':colOf(ME)===c?'✓':''}</button>`}).join('')}</div>`:''}
   ${inside?'':seated.length<G.want?'<button class="go" id="joinBtn" style="width:100%">Entrar a la sala</button>':'<p class="note">La sala está llena.</p>'}
   ${inside&&!isHost?'<p class="note">Esperando que el anfitrión empiece la carrera.</p><button id="leaveBtn" style="width:100%">Salir de la sala</button>':''}
   ${isHost&&seated.length<G.want?'<button id="addBot" style="width:100%;margin-top:8px">Agregar un bot</button>':''}
   ${isHost?`${seated.length<G.want&&seated.length>=2?`<p class="note" style="margin:8px 0 0">Faltan ${G.want-seated.length}. Si no van a venir, puedes empezar con los ${seated.length} que están.</p>`:''}<button class="go" id="startBtn" style="width:100%;margin-top:8px" ${seated.length>=2?'':'disabled'}>${seated.length>=2&&seated.length<G.want?`Empezar con ${seated.length} pilotos`:`Empezar carrera (${seated.length}/${G.want})`}</button><button id="cancelBtn" style="width:100%;margin-top:8px">Cancelar sala</button>`:''}
   </div>`;
+  $('raceCols')&&($('raceCols').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)pickRaceColor(b.dataset.c)});
   $('joinBtn')&&($('joinBtn').onclick=joinRoom);$('leaveBtn')&&($('leaveBtn').onclick=()=>sref(ME).delete());
   $('startBtn')&&($('startBtn').onclick=startRace);$('addBot')&&($('addBot').onclick=()=>addBot());box.querySelectorAll('.rmBot').forEach(b=>b.onclick=()=>sref(b.dataset.u).delete());$('cancelBtn')&&($('cancelBtn').onclick=()=>W(gref(),{status:'cancelled'},true));return}
  // carrera en curso
@@ -860,8 +895,11 @@ async function createRoom(){
 async function joinRoom(rid){
  rid=typeof rid==='string'?rid:G.raceId;
  const n=Object.keys(SEATS).length;if(G&&G.want&&n>=G.want&&!SEATS[ME])return;
- await W(sref(ME),{raceId:rid,joined:Date.now(),gear:1,heat:6,p:0,l:0,readyRound:0,st:'',fin:false,finRound:null});
+ const used=new Set(Object.keys(SEATS).filter(u=>u!==ME).map(colOf));const fav=me().color;
+ const color=!used.has(fav)?fav:Object.keys(COLORS).find(c=>!used.has(c))||fav;
+ await W(sref(ME),{raceId:rid,joined:Date.now(),gear:1,heat:6,p:0,l:0,readyRound:0,st:'',fin:false,finRound:null,color});
 }
+async function pickRaceColor(c){if(!SEATS[ME]||!COLORS[c])return;if(Object.keys(SEATS).some(u=>u!==ME&&colOf(u)===c))return;await W(sref(ME),{color:c},true)}
 const BOT_NAMES=['Bot Turbo','Bot Chispa','Bot Rayo','Bot Volcán','Bot Cóndor'];
 async function addBot(){
  const used=new Set(Object.keys(SEATS).map(colOf));const col=Object.keys(COLORS).find(c=>!used.has(c))||'#888';
@@ -966,7 +1004,7 @@ $('homeBtn').onclick=()=>{leftGame=true;view('vHome');renderHome()};
 const order=()=>Object.keys(SEATS).filter(u=>!SEATS[u].fin).sort((a,b)=>SEATS[b].p-SEATS[a].p||SEATS[a].l-SEATS[b].l);
 function comeBack(){const s=SEATS[ME];if(s&&s.bot&&!s.fin){W(sref(ME),{bot:false,afk:0,st:''},true);msg('¡Volviste! Retomas tu carro desde la próxima jugada.')}}
 $('vGame').addEventListener('pointerdown',()=>comeBack(),{capture:true});
-async function enterGame(){view('vGame');leftGame=false;if(SEATS[ME])W(sref(ME),{hb:Date.now()},true);comeBack();await ensureDeck();gameTick();cam()}
+async function enterGame(){view('vGame');theme(colOf(ME));leftGame=false;if(SEATS[ME])W(sref(ME),{hb:Date.now()},true);comeBack();await ensureDeck();gameTick();cam()}
 let gearRound=-1,sel=new Set(),mark=new Set(),gear=1,payCost=0,decision=null,running=false,starting=false,lastCtxAt=Date.now(),lastCtxKey='';
 function setStep(n){ckStep=n;try{ckSteps()}catch(_){}$('seq').innerHTML=SEQ.map((t,i)=>`<span class="${i===n?'on':i<n?'done':''}">${i+1}. ${t}</span>`).join('');const on=$('seq').children[n];on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 function acts(list){$('acts').innerHTML=list.map(([id,t,go,dis])=>`<button data-a="${id}" class="${go?'go':''}" ${dis?'disabled':''}>${t}</button>`).join('')}
@@ -983,13 +1021,13 @@ function renderBoard(){
  if(!choose||gearRound!==G.round){gear=s.gear;gearRound=G.round;if(choose){sel=new Set();payCost=0}}
  $('knob').style.top=((4-gear)*(86-24)/3)+'px';$('knob').textContent=gear;
  $('nums').innerHTML=[4,3,2,1].map(g=>{const d=Math.abs(g-s.gear);const lock=!choose||d>2||(d===2&&s.heat<1);return `<button data-g="${g}" class="${g===gear?'on':''} ${lock&&g!==gear?'lock':''}" aria-label="Marcha ${g}">${g}</button>`}).join('');
- $('cards').innerHTML=PRIV.hand.map((v,i)=>cardHTML(v,i,me().color,(sel.has(i)?'sel ':'')+(mark.has(i)?'mark':''))).join('');
+ $('cards').innerHTML=PRIV.hand.map((v,i)=>cardHTML(v,i,colOf(ME),(sel.has(i)?'sel ':'')+(mark.has(i)?'mark':''))).join('');
  const ctx=G.ctx&&G.ctx.uid===ME?G.ctx:null;
  const played=choose?[...sel].map(i=>PRIV.hand[i]):PRIV.played;
  $('slots').innerHTML=Array.from({length:Math.max(gear,played.length)},(_,k)=>{const c=played[k];if(c==null)return '<div class="slot"></div>';
-  if(ctx&&ctx.cards){const r=ctx.cards[k];if(r)return r.t==='S'?`<div class="slot st">${r.v}</div>`:r.t==='H'?'<div class="slot ht">0</div>':`<div class="slot full" style="--cc:${me().color};--ci:${ink(me().color)}">${r.v}</div>`}
+  if(ctx&&ctx.cards){const r=ctx.cards[k];if(r)return r.t==='S'?`<div class="slot st">${r.v}</div>`:r.t==='H'?'<div class="slot ht">0</div>':`<div class="slot full" style="--cc:${colOf(ME)};--ci:${ink(colOf(ME))}">${r.v}</div>`}
   if(!choose)return '<div class="slot down">x</div>';
-  return c==='S'?'<div class="slot st">?</div>':c==='H'?'<div class="slot ht">0</div>':`<div class="slot full" style="--cc:${me().color};--ci:${ink(me().color)}">${c}</div>`}).join('');
+  return c==='S'?'<div class="slot st">?</div>':c==='H'?'<div class="slot ht">0</div>':`<div class="slot full" style="--cc:${colOf(ME)};--ci:${ink(colOf(ME))}">${c}</div>`}).join('');
  $('spd').textContent=ctx?ctx.speed:played.reduce((a,c)=>a+(typeof c==='number'?c:0),0)+(played.includes('S')?'+?':'');
  const heat=s.heat-(choose?payCost:0);
  $('heatN').textContent=s.heat;$('heatN').classList.toggle('low',s.heat<=1);$('heat').innerHTML=Array.from({length:Math.max(6,s.heat)},(_,k)=>`<b class="${k<heat?'':k<s.heat?'pay':'off'}"></b>`).join('');
@@ -1270,7 +1308,7 @@ let ckStep=0;
 function ckSteps(){const e=$('ckSteps');if(!e)return;e.innerHTML=CKN.map((t,i)=>`<div class="ckst ${i===ckStep?'on':i<ckStep?'done':''}"><div class="si"><svg viewBox="0 0 24 24" width="15" height="15">${CKI[i]}</svg></div><em>${t}</em></div>`).join('')}
 function ckLever(g,s,choose){const pos={1:[20,24],2:[20,96],3:[50,24],4:[50,96]},[kx,ky]=pos[g];
  const lock=n=>{const d=Math.abs(n-s.gear);return n!==g&&(!choose||d>2||(d===2&&s.heat<1))};
- $('ckLev').innerHTML=`<svg viewBox="0 0 70 120" width="66" height="113"><defs><linearGradient id="ckpl" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".5" stop-color="#e3e8ec"/><stop offset="1" stop-color="#7d868e"/></linearGradient><radialGradient id="ckkb" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${me().color}"/><stop offset="1" stop-color="${(COLORS[me().color]||[])[2]||'#111'}"/></radialGradient></defs><rect x="3" y="3" width="64" height="114" rx="12" fill="url(#ckpl)" stroke="#333" stroke-width="1.5"/><path d="M20 24V96M50 24V96M20 60H50" stroke="#111" stroke-width="9" stroke-linecap="round"/>${[1,2,3,4].map(n=>{const[x,y]=pos[n];return `<g class="gpos ${lock(n)?'lock':''}" data-g="${n}"><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><text x="${x}" y="${n%2?14:116}" text-anchor="middle" font-family="Russo One" font-size="12" fill="#222">${n}</text></g>`}).join('')}<line x1="35" y1="60" x2="${kx}" y2="${ky}" stroke="#555" stroke-width="5" stroke-linecap="round"/><circle cx="${kx}" cy="${ky}" r="12" fill="url(#ckkb)" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 0 4px ${me().color})"/><text x="${kx}" y="${ky+4.5}" text-anchor="middle" font-family="Russo One" font-size="13" fill="#fff" pointer-events="none">${g}</text></svg>`}
+ $('ckLev').innerHTML=`<svg viewBox="0 0 70 120" width="66" height="113"><defs><linearGradient id="ckpl" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".5" stop-color="#e3e8ec"/><stop offset="1" stop-color="#7d868e"/></linearGradient><radialGradient id="ckkb" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${colOf(ME)}"/><stop offset="1" stop-color="${(COLORS[colOf(ME)]||[])[2]||'#111'}"/></radialGradient></defs><rect x="3" y="3" width="64" height="114" rx="12" fill="url(#ckpl)" stroke="#333" stroke-width="1.5"/><path d="M20 24V96M50 24V96M20 60H50" stroke="#111" stroke-width="9" stroke-linecap="round"/>${[1,2,3,4].map(n=>{const[x,y]=pos[n];return `<g class="gpos ${lock(n)?'lock':''}" data-g="${n}"><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><text x="${x}" y="${n%2?14:116}" text-anchor="middle" font-family="Russo One" font-size="12" fill="#222">${n}</text></g>`}).join('')}<line x1="35" y1="60" x2="${kx}" y2="${ky}" stroke="#555" stroke-width="5" stroke-linecap="round"/><circle cx="${kx}" cy="${ky}" r="12" fill="url(#ckkb)" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 0 4px ${colOf(ME)})"/><text x="${kx}" y="${ky+4.5}" text-anchor="middle" font-family="Russo One" font-size="13" fill="#fff" pointer-events="none">${g}</text></svg>`}
 function ckRender(s,choose,heat){const d=$('dash');if(!d||!(d.classList.contains('ckD')||d.classList.contains('ckE')))return;
  const v=parseInt($('spd').textContent)||0;$('ckV').textContent=$('spd').textContent;$('ckV2').textContent=$('spd').textContent;
  $('ckNV').style.transform=`rotate(${-120+Math.min(v,20)/20*240}deg)`;$('ckH').textContent=heat;$('ckNH').style.transform=`rotate(${-120+Math.min(heat,8)/8*240}deg)`;
@@ -1285,6 +1323,34 @@ $('dashes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dashV=b.
 /* alto real de la pantalla (en iPhone como app, 100dvh queda corto) */
 function setAppH(){const hgt=Math.max(window.innerHeight,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--appH',hgt+'px')}
 setAppH();addEventListener('resize',setAppH);addEventListener('orientationchange',()=>setTimeout(setAppH,300));
+/* ---------- cómo jugar ---------- */
+const HOWTO=()=>{const c=(typeof ME!=='undefined'&&PL[ME]&&PL[ME].color)||'#2a9d55';
+ const car=`<span class="hcar">${CARSVG(c)}</span>`;
+ const track=`<svg viewBox="0 0 220 130" width="230" height="136"><path d="M30 100Q10 100 12 70Q14 30 60 28H160Q205 28 206 65Q207 100 170 100Z" fill="none" stroke="#6b7177" stroke-width="22" stroke-linejoin="round"/><path d="M30 100Q10 100 12 70Q14 30 60 28H160Q205 28 206 65Q207 100 170 100Z" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 6"/><g transform="translate(96 90)"><rect x="0" y="0" width="22" height="20" fill="#fff"/><path d="M0 0h5.5v5h-5.5zM11 0h5.5v5H11zM5.5 5H11v5H5.5zM16.5 5H22v5h-5.5zM0 10h5.5v5H0zM11 10h5.5v5H11zM5.5 15H11v5H5.5zM16.5 15H22v5h-5.5z" fill="#111"/></g><circle cx="186" cy="38" r="12" fill="#111" stroke="#ffd100" stroke-width="3"/><text x="186" y="44" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff">3</text><g transform="translate(50 92) scale(.9)">${CARSVG(c).replace('<svg ','<svg x="-20" y="-13" width="40" height="26" ')}</g></svg>`;
+ const curve=`<svg viewBox="0 0 220 130" width="230" height="136"><path d="M10 110H90Q150 110 150 60V0" fill="none" stroke="#6b7177" stroke-width="44"/><path d="M98 132V88M128 85L172 68" stroke="#e63946" stroke-width="4" stroke-dasharray="7 5"/><circle cx="190" cy="98" r="18" fill="#111" stroke="#ffd100" stroke-width="4"/><text x="190" y="107" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">3</text><text x="40" y="40" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff">vas a 5</text><text x="40" y="60" font-family="Arial Black,Arial" font-size="15" fill="#ffb3b3">= pagas 2 🔥</text></svg>`;
+ const slip=`<svg viewBox="0 0 220 110" width="230" height="115"><rect x="0" y="30" width="220" height="56" fill="#6b7177"/><path d="M0 58H220" stroke="#fff" stroke-dasharray="8 7"/>${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*36} 30V86" stroke="#ffffff30"/>`).join('')}<g transform="translate(75 58)">${CARSVG(c).replace('<svg ','<svg x="-17" y="-11" width="34" height="22" ')}</g><g transform="translate(147 58)">${CARSVG('#1f6fd1').replace('<svg ','<svg x="-17" y="-11" width="34" height="22" ')}</g><path d="M80 24Q130 2 175 22" fill="none" stroke="#ffd100" stroke-width="3" marker-end="url(#ha)"/><defs><marker id="ha" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd100"/></marker></defs><text x="110" y="104" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#ffd100">+2 gratis</text></svg>`;
+ const flame=n=>`<span style="font-size:30px;letter-spacing:2px">${'🔥'.repeat(n)}</span>`;
+ return [
+ ['La carrera',track,`<p>Corres en el circuito <b>Ruta de los Volcanes</b>. Gana el primero que complete las vueltas (1, 2 o 3) y cruce la <b>meta</b>.</p><p>En cada ronda <b>todos eligen sus cartas al mismo tiempo</b>. Luego se revelan y cada carro avanza, empezando por el que va primero.</p><p class="tip">Tienes 3 minutos para jugar. Si no, un bot toma tu carro hasta que vuelvas.</p>`],
+ ['La palanca de cambios',`<div class="gbox"><span>1</span><span class="on">2</span><span>3</span><span>4</span></div>`,`<p>La <b>marcha</b> dice <b>cuántas cartas juegas</b>: en 1 juegas 1 carta, en 4 juegas 4.</p><p>Cada ronda puedes subir o bajar <b>1 marcha gratis</b>. Saltar 2 marchas (de 1 a 3 o de 2 a 4) cuesta <b>1 🔥</b>.</p><p class="tip">Marcha alta = vas rápido, pero llegas muy veloz a las curvas.</p>`],
+ ['Las cartas',`${cardHTML(3,0,c,'')}<span class="plus">+</span>${cardHTML(2,1,c,'')}<span class="eq">= 5</span>`,`<p>Tienes <b>7 cartas</b> en la mano. Lo que <b>suman</b> las cartas que juegas es lo que <b>avanzas</b>: 3 + 2 = 5 casillas.</p><p><b>Estrés</b> (amarilla y negra): es una sorpresa, se voltea una carta del mazo y avanzas lo que salga.</p><p><b>Calor</b> (roja con fuego): <b>no se juega</b>, solo te ocupa espacio en la mano hasta que la enfríes.</p>`],
+ ['Las curvas',curve,`<p>Cada curva tiene un <b>número</b>: es la velocidad máxima. La línea roja entrecortada marca dónde empieza.</p><p>Si la cruzas más rápido, pagas <b>1 🔥 por cada número de más</b>. Ejemplo: curva de 3 y vas a 5 → pagas 2 🔥.</p><p class="tip">Si no tienes calor para pagar: <b>¡trompo!</b> Te vuelcas, quedas antes de la curva y vuelves a marcha 1.</p>`],
+ ['El rebufo',slip,`<p>Si al terminar tu movimiento quedas <b>justo detrás o al lado</b> de otro carro (o hasta 2 casillas detrás), puedes tomar <b>rebufo</b> y avanzar <b>2 casillas gratis</b>.</p><p class="tip">Si gracias al rebufo pasas una curva, <b>no pagas calor</b> ni te vuelcas.</p>`],
+ ['El motor y el calor',flame(6),`<p>Empiezas con <b>6 🔥</b> en el motor. El calor sirve para pasar curvas rápido y para el <b>impulso</b> (pagas 1 🔥 y avanzas de 1 a 4 extra).</p><p><b>Enfriar:</b> si juegas en marcha 1 devuelves hasta 3 cartas de calor al motor, y en marcha 2 devuelves 1.</p><p><b>Adrenalina:</b> si vas último, puedes avanzar +1 y enfriar 1 extra.</p><p class="tip">Cuando te queda 1 🔥 o menos, el número se pone rojo: ¡cuidado en la próxima curva!</p>`],
+ ['¡A correr!',['#2a9d55','#e63946','#ffd100'].map(x=>`<span class="hcar">${CARSVG(x)}</span>`).join(''),`<p>Resumen de cada ronda:</p><p><b>1.</b> Elige la marcha.<br><b>2.</b> Toca tus cartas y confirma.<br><b>3.</b> Avanza, usa rebufo si puedes.<br><b>4.</b> Paga calor en las curvas.</p><p class="tip">Puedes volver a ver esta guía cuando quieras desde el menú ☰ → <b>Cómo jugar</b>.</p>`]
+ ]};
+let howI=0;
+function openHow(){closeDD&&closeDD();const S=HOWTO();$('howTrack').innerHTML=S.map(([t,a,p])=>`<section class="hs"><div class="hart">${a}</div><h3>${t}</h3>${p}</section>`).join('');
+ $('howDots').innerHTML=S.map(()=>'<i></i>').join('');howI=0;$('howto').classList.add('on');$('howTrack').scrollLeft=0;howUI()}
+function howUI(){const n=$('howDots').children.length;[...$('howDots').children].forEach((d,i)=>d.classList.toggle('on',i===howI));$('howPrev').disabled=howI===0;$('howNext').textContent=howI===n-1?'¡Listo!':'Siguiente'}
+function howGo(i){const t=$('howTrack');howI=Math.max(0,Math.min(t.children.length-1,i));t.scrollTo({left:howI*t.clientWidth,behavior:'smooth'});howUI()}
+$('howTrack').addEventListener('scroll',()=>{const t=$('howTrack');const i=Math.round(t.scrollLeft/t.clientWidth);if(i!==howI){howI=i;howUI()}},{passive:true});
+$('howNext').onclick=()=>{if(howI>=$('howTrack').children.length-1)$('howto').classList.remove('on');else howGo(howI+1)};
+$('howPrev').onclick=()=>howGo(howI-1);
+$('howX').onclick=()=>$('howto').classList.remove('on');
+$('howto').addEventListener('click',e=>{if(e.target.id==='howto')$('howto').classList.remove('on')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-howto]')){e.preventDefault();openHow()}});
+addEventListener('keydown',e=>{if(!$('howto').classList.contains('on'))return;if(e.key==='Escape')$('howto').classList.remove('on');if(e.key==='ArrowRight')howGo(howI+1);if(e.key==='ArrowLeft')howGo(howI-1)});
 let raf3=0,last3='';
 function tick3d(){if(camV==='top'){raf3=0;last3='';$('ov3d').innerHTML='';return}
  raf3=requestAnimationFrame(tick3d);if(!map.offsetParent)return;
