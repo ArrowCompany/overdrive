@@ -1025,7 +1025,7 @@ function gameTick(){
  if(!s){ // espectador
   camU=G.active;$('phT').textContent='Estás mirando la carrera';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent=G.msg||'';acts([['home','Menú']]);cam();return}
  if(!PRIV||PRIV.raceId!==G.raceId){ensureDeck().then(()=>gameTick());return}
- if(s.bot&&!s.fin){camU=G.active||ME;$('phT').textContent='El bot está jugando por ti';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent='No jugaste a tiempo (1 minuto) 2 veces. Toca el botón para volver a jugar tú.';acts([['back','Volver a jugar yo',true]]);renderBoard();cam();return}
+ if(s.bot&&!s.fin){camU=G.active||ME;$('phT').textContent='El bot está jugando por ti';$('phS').textContent='';setStep(G.status==='choose'?0:1);$('msg').textContent='No jugaste en 3 minutos y un bot tomó tu carro. Toca el botón para volver a jugar tú.';acts([['back','Volver a jugar yo',true]]);renderBoard();cam();return}
  if(G.status==='choose'&&s.readyRound!==G.round&&PRIV.played.length&&!running){PRIV.discard.push(...PRIV.played);PRIV.played=[];while(PRIV.hand.length<7){const c=draw1();if(c==null)break;PRIV.hand.push(c)}savePriv()}
  if(G.status==='choose'){
   camU=ME;
@@ -1206,7 +1206,7 @@ function showPodium(){const r=(G.results||[]);const pd=$('podium');pd.classList.
  $('podHome').onclick=()=>{pd.classList.remove('on');leftGame=true;view('vHome');renderHome()}}
 
 /* ---------- bot por inactividad: 3 minutos sin jugar = juega el bot; 2 veces = modo bot ---------- */
-const AFK_MS=60000;
+const AFK_MS=180000;
 setInterval(()=>{if(G&&(G.status==='choose'||G.status==='reveal')&&SEATS[ME]&&!document.hidden)W(sref(ME),{hb:Date.now()},true)},40000);
 const alive=u=>{const s=SEATS[u];return !!(s&&s.hb&&Date.now()-s.hb<100000)};
 const runnerFor=t=>Object.keys(SEATS).sort((a,b)=>SEATS[a].joined-SEATS[b].joined).find(u=>u!==t&&!SEATS[u].bot&&alive(u));
@@ -1228,7 +1228,7 @@ async function botWatch(){
 setInterval(botWatch,4000);
 async function botChoose(u,count){const s=SEATS[u];let g=s.gear;if(s.heat>1&&g<3)g++;
  const afk=(s.afk||0)+(count?1:0);
- await W(sref(u),{gear:g,readyRound:G.round,st:'bot',botCards:Array.from({length:g},rndCard),botRound:G.round,afk,bot:afk>=2},true);
+ await W(sref(u),{gear:g,readyRound:G.round,st:'bot',botCards:Array.from({length:g},rndCard),botRound:G.round,afk,bot:afk>=1},true);
  await W(gref(),{msg:`${nameOf(u)} no jugó a tiempo: el bot eligió por él.`},true)}
 async function botTurn(u,count){
  const s=SEATS[u];const start=s.p;const vals=(s.botRound===G.round&&s.botCards)?s.botCards:Array.from({length:s.gear},rndCard);
@@ -1246,7 +1246,7 @@ async function botTurn(u,count){
  for(const[abs,lim,nm]of cr){const over=speed-lim;if(over<=0)continue;if(heat>=over){heat-=over;note=` Paga ${over} de calor en ${nm}.`;continue}
   heat=0;gear=1;spun=true;note=` ¡TROMPO en ${nm}!`;[np,l]=land(abs-1);break}
  const fin=np>=G.laps*N,afk=(s.afk||0)+(count?1:0);
- await W(sref(u),{p:np,l,heat,gear,st:fin?'meta':spun?'trompo':'bot',fin,finRound:fin?G.round:null,afk,bot:afk>=2},true);
+ await W(sref(u),{p:np,l,heat,gear,st:fin?'meta':spun?'trompo':'bot',fin,finRound:fin?G.round:null,afk,bot:afk>=1},true);
  if(fin)await W(gref(),{endRound:G.round},true);
  await W(gref(),{msg:`Bot por ${nameOf(u)} avanza ${speed}.${note}`},true);
  await sleep(Math.min(30,Math.abs(np-start))*175+700);
@@ -1256,7 +1256,7 @@ function fmtLeft(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return `${Math
 setInterval(()=>{if(!G||!$('vGame').classList.contains('on'))return;const s=SEATS[ME];if(!s||s.bot||s.fin)return;
  let left=null;if(G.status==='choose'&&s.readyRound!==G.round)left=AFK_MS-(Date.now()-(G.phaseAt||Date.now()));
  else if(G.status==='reveal'&&G.active===ME)left=AFK_MS-(Date.now()-Math.max(G.turnAt||Date.now(),G.ctxAt||0));
- const el=$('afkT');if(left==null){el.textContent='';return}el.textContent=`⏱ ${fmtLeft(left)}`;el.classList.toggle('warn',left<20000)},1000);
+ const el=$('afkT');if(left==null){el.textContent='';return}el.textContent=`⏱ ${fmtLeft(left)}`;el.classList.toggle("warn",left<30000)},1000);
 
 /* tono del mapa: cada jugador elige el suyo */
 const TONES=[['original','Original','board-original.jpg'],['suave','Suave','board-suave.jpg'],['fuerte','Fuerte','board.jpg']];
