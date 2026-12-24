@@ -413,6 +413,17 @@ body.ingame #vGame{flex:1;min-height:0}
 .howto .hcar svg{width:100%;height:100%}
 #howBtnHome{width:100%;margin-top:8px}
 .rcol{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}.rcol button{min-height:38px;padding:0;border-radius:10px;border:2px solid #0000;font-weight:800}.rcol button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--me)}.rcol button:disabled{opacity:.28}
+/* manija para cambiar el tamaño del mapa (celular) */
+#mapGrip{display:none}
+@media (max-width:899px){
+ body.ingame #mapGrip{display:flex;position:absolute;left:50%;top:-11px;transform:translateX(-50%);z-index:6;width:72px;height:20px;border-radius:10px;background:#111e;border:2px solid var(--me);flex-direction:column;gap:3px;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;padding:0}
+ body.ingame #mapGrip i{display:block;width:36px;height:3px;border-radius:2px;background:#ddd}
+ body.ingame #mapGrip.drag{background:var(--me)}body.ingame #mapGrip.drag i{background:#111}
+ body.ingame .dash{position:relative}
+ body.ingame.mapH #map{flex:0 0 var(--mapH);height:var(--mapH);min-height:0}
+ body.ingame.mapH .dash{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ body.ingame.mapH .dash .acts{position:sticky!important;bottom:0}
+}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:8}
 .modal.on{display:flex}
 .modal div{background:#1d1d1d;border:2px solid var(--me);border-radius:14px;padding:16px;text-align:center}
@@ -458,6 +469,7 @@ body.ingame #vGame{flex:1;min-height:0}
     <div class="hint">Toca el mapa para ver el menú</div>
   </div>
   <div class="dash" id="dash">
+   <button id="mapGrip" aria-label="Arrastra para cambiar el tamaño del mapa (doble toque: automático)"><i></i><i></i></button>
     <div class="reveal" id="reveal"></div>
     <div class="phase" id="phase"><b id="phT"></b><span style="display:flex;gap:8px;align-items:baseline"><small id="afkT" class="afk"></small><small id="phS"></small></span></div>
     <div class="seq" id="seq"></div>
@@ -1344,6 +1356,20 @@ function applyDash(){const d=$('dash');d.classList.toggle('ckD',dashV==='D');d.c
 $('dashes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dashV=b.dataset.dash;try{localStorage.setItem('race-dash',dashV)}catch(_){}applyDash();closeDD()};
 /* alto real de la pantalla (en iPhone como app, 100dvh queda corto) */
 function setAppH(){const hgt=Math.max(window.innerHeight,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--appH',hgt+'px')}
+/* ---------- manija del mapa ---------- */
+(function(){const g=$('mapGrip');if(!g)return;const KEY='race-mapH';
+ const clamp=h=>Math.round(Math.max(150,Math.min(innerHeight-150,h)));
+ const apply=h=>{if(h){document.documentElement.style.setProperty('--mapH',clamp(h)+'px');document.body.classList.add('mapH')}else{document.body.classList.remove('mapH')}};
+ try{const v=+localStorage.getItem(KEY);if(v)apply(v)}catch(_){}
+ let y0=0,h0=0,tap=0;
+ g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);g.classList.add('drag');y0=e.clientY;h0=map.getBoundingClientRect().height});
+ g.addEventListener('pointermove',e=>{if(!g.classList.contains('drag'))return;apply(h0+e.clientY-y0)});
+ const end=e=>{if(!g.classList.contains('drag'))return;g.classList.remove('drag');
+  if(Math.abs(e.clientY-y0)<4){const now=Date.now();if(now-tap<400){apply(0);try{localStorage.removeItem(KEY)}catch(_){}toast&&toast('Tamaño del mapa automático');tap=0;return}tap=now;return}
+  try{localStorage.setItem(KEY,clamp(map.getBoundingClientRect().height))}catch(_){}};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ addEventListener('resize',()=>{try{const v=+localStorage.getItem(KEY);if(v)apply(v)}catch(_){}});
+})();
 setAppH();addEventListener('resize',setAppH);addEventListener('orientationchange',()=>setTimeout(setAppH,300));
 /* ---------- cómo jugar ---------- */
 const HOWTO=()=>{const c=(typeof ME!=='undefined'&&PL[ME]&&PL[ME].color)||'#2a9d55';
