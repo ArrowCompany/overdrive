@@ -1232,9 +1232,9 @@ async function runTurn(){
  }
  // 4 rebufo
  if(CTX.step===4){setStep(4);$('phS').textContent='Rebufo';const p=seat().p;
-  if(occAt(p,ME).length||occAt(p+1,ME).length||occAt(p+2,ME).length){$('msg').textContent='Tienes un carro al lado o hasta 2 casillas delante: ¿tomas rebufo? +2 casillas. Si el rebufo te pasa una curva, no pagas ni haces trompo.';acts([['no','No'],['yes','Tomar rebufo',true]]);
+  if(occAt(p,ME).length||occAt(p+1,ME).length){$('msg').textContent='Tienes un carro al lado o justo delante: ¿tomas rebufo? +2 casillas. Si el rebufo te pasa una curva, no pagas calor ni haces trompo.';acts([['no','No'],['yes','Tomar rebufo',true]]);
    if(await wait()==='yes'){CTX.slipFrom=p;await setCtx({},`${nameOf(ME)} toma rebufo: +2.`);await moveTo(p+2)}acts([])}
-  else{$('msg').textContent='Rebufo: no hay ningún carro a tu lado ni hasta 2 casillas delante. No aplica.';await sleep(700)}
+  else{$('msg').textContent='Rebufo: no hay ningún carro a tu lado ni justo delante. No aplica.';await sleep(700)}
   CTX.step=5;await setCtx({});
  }
  // 5 curvas
@@ -1332,7 +1332,7 @@ async function botTurn(u,count){
  if(n>=2&&rank>=n-(n>=5?2:1))speed++;
  let[np,l]=land(start+speed);
  const preSlip=np;
- if(occAt(np,u).length||occAt(np+1,u).length||occAt(np+2,u).length)[np,l]=land(np+2);
+ if(occAt(np,u).length||occAt(np+1,u).length)[np,l]=land(np+2);
  let heat=s.heat,gear=s.gear,spun=false,note='';const cr=[];
  for(let m=-1;m<=G.laps;m++)for(const[c,lim,nm]of CORN){const abs=c+N*m;if(abs>start&&abs<=preSlip)cr.push([abs,lim,nm])}
  cr.sort((a,b)=>a[0]-b[0]);
@@ -1404,7 +1404,7 @@ const HOWTO=()=>{const c=(typeof ME!=='undefined'&&PL[ME]&&PL[ME].color)||'#2a9d
  ['La palanca de cambios',`<div class="gbox"><span>1</span><span class="on">2</span><span>3</span><span>4</span></div>`,`<p>La <b>marcha</b> dice <b>cuántas cartas juegas</b>: en 1 juegas 1 carta, en 4 juegas 4.</p><p>Cada ronda puedes subir o bajar <b>1 marcha gratis</b>. Saltar 2 marchas (de 1 a 3 o de 2 a 4) cuesta <b>1 🔥</b>.</p><p class="tip">Marcha alta = vas rápido, pero llegas muy veloz a las curvas.</p>`],
  ['Las cartas',`${cardHTML(3,0,c,'')}<span class="plus">+</span>${cardHTML(2,1,c,'')}<span class="eq">= 5</span>`,`<p>Tienes <b>7 cartas</b> en la mano. Lo que <b>suman</b> las cartas que juegas es lo que <b>avanzas</b>: 3 + 2 = 5 casillas.</p><p><b>Estrés</b> (amarilla y negra): es una sorpresa, se voltea una carta del mazo y avanzas lo que salga.</p><p><b>Calor</b> (roja con fuego): <b>no se juega</b>, solo te ocupa espacio en la mano hasta que la enfríes.</p>`],
  ['Las curvas',curve,`<p>Cada curva tiene un <b>número</b>: es la velocidad máxima. La línea roja entrecortada marca dónde empieza.</p><p>Si la cruzas más rápido, pagas <b>1 🔥 por cada número de más</b>. Ejemplo: curva de 3 y vas a 5 → pagas 2 🔥.</p><p class="tip">Si no tienes calor para pagar: <b>¡trompo!</b> Te vuelcas, quedas antes de la curva y vuelves a marcha 1.</p>`],
- ['El rebufo',slip,`<p>Si al terminar tu movimiento quedas <b>justo detrás o al lado</b> de otro carro (o hasta 2 casillas detrás), puedes tomar <b>rebufo</b> y avanzar <b>2 casillas gratis</b>.</p><p class="tip">Si gracias al rebufo pasas una curva, <b>no pagas calor</b> ni te vuelcas.</p>`],
+ ['El rebufo',slip,`<p>Si al terminar tu movimiento quedas <b>al lado</b> de otro carro (misma casilla) o <b>justo detrás</b> (1 casilla), puedes tomar <b>rebufo</b> y avanzar <b>2 casillas gratis</b>. Tu velocidad no cambia.</p><p class="tip">Si gracias al rebufo pasas una curva, <b>no pagas calor</b> ni te vuelcas.</p>`],
  ['El motor y el calor',flame(6),`<p>Empiezas con <b>6 🔥</b> en el motor. El calor sirve para pasar curvas rápido y para el <b>impulso</b> (pagas 1 🔥 y avanzas de 1 a 4 extra).</p><p><b>Enfriar:</b> si juegas en marcha 1 devuelves hasta 3 cartas de calor al motor, y en marcha 2 devuelves 1.</p><p><b>Adrenalina:</b> si vas último, puedes avanzar +1 y enfriar 1 extra.</p><p class="tip">Cuando te queda 1 🔥 o menos, el número se pone rojo: ¡cuidado en la próxima curva!</p>`],
  ['¡A correr!',['#2a9d55','#e63946','#ffd100'].map(x=>`<span class="hcar">${CARSVG(x)}</span>`).join(''),`<p>Resumen de cada ronda:</p><p><b>1.</b> Elige la marcha.<br><b>2.</b> Toca tus cartas y confirma.<br><b>3.</b> Avanza, usa rebufo si puedes.<br><b>4.</b> Paga calor en las curvas.</p><p class="tip">Puedes volver a ver esta guía cuando quieras desde el menú ☰ → <b>Cómo jugar</b>.</p>`]
  ]};
