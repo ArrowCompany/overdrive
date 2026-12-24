@@ -416,7 +416,7 @@ body.ingame #vGame{flex:1;min-height:0}
 /* manija para cambiar el tamaño del mapa (celular) */
 #mapGrip{display:none}
 @media (max-width:899px){
- body.ingame #mapGrip{display:flex;position:absolute;left:50%;top:-11px;transform:translateX(-50%);z-index:6;width:72px;height:20px;border-radius:10px;background:#111e;border:2px solid var(--me);flex-direction:column;gap:3px;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;padding:0}
+ body.ingame #mapGrip{display:flex;position:absolute;left:50%;top:auto;left:auto;right:8px;bottom:6px;transform:none;z-index:6;width:60px;height:22px;border-radius:11px;background:#111e;border:2px solid var(--me);flex-direction:column;gap:3px;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;padding:0}
  body.ingame #mapGrip i{display:block;width:36px;height:3px;border-radius:2px;background:#ddd}
  body.ingame #mapGrip.drag{background:var(--me)}body.ingame #mapGrip.drag i{background:#111}
  body.ingame .dash{position:relative}
@@ -438,6 +438,7 @@ body.ingame #vGame{flex:1;min-height:0}
 </style>
 <section class="view" id="vGame">
   <div class="map" id="map">
+   <button id="mapGrip" aria-label="Arrastra para cambiar el tamaño del mapa (doble toque: automático)"><i></i><i></i></button>
     <div class="tilt" id="tilt">    <div class="inner" id="inner">
         <img id="boardImg" src="board.jpg" alt="Circuito Ruta de los Volcanes">
         <svg viewBox="0 0 1152 864" width="1152" height="864" id="ov"></svg>
@@ -469,7 +470,6 @@ body.ingame #vGame{flex:1;min-height:0}
     <div class="hint">Toca el mapa para ver el menú</div>
   </div>
   <div class="dash" id="dash">
-   <button id="mapGrip" aria-label="Arrastra para cambiar el tamaño del mapa (doble toque: automático)"><i></i><i></i></button>
     <div class="reveal" id="reveal"></div>
     <div class="phase" id="phase"><b id="phT"></b><span style="display:flex;gap:8px;align-items:baseline"><small id="afkT" class="afk"></small><small id="phS"></small></span></div>
     <div class="seq" id="seq"></div>
